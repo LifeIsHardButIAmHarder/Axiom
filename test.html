@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial Center - Schedule Manager & Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 650px;
+        }
+        h2 { color: #333; text-align: center; }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover { background-color: #0056b3; }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: #f1f1f1;
+            padding: 10px 15px;
+            border-radius: 4px;
+        }
+        .logout-btn {
+            background-color: #d9534f;
+            width: auto;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        .logout-btn:hover { background-color: #c9302c; }
+        .info-box {
+            background: #e7f3fe;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .booking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            margin-top: 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .cancel-btn {
+            background-color: #d9534f;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            width: auto;
+        }
+        .cancel-btn:hover { background-color: #c9302c; }
+        .slots-status {
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .slot-card {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #007BFF;
+        }
+        .reminder {
+            color: #d9534f;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .admin-section {
+            margin-top: 35px;
+            border-top: 2px dashed #ccc;
+            padding-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f1f1f1;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Tutorial Center Portal</h2>
+    
+    <!-- Login Section -->
+    <div id="login-section" class="form-group">
+        <label for="phone">Enter Phone Number to Access:</label>
+        <input type="tel" id="phone" placeholder="e.g., 555-0199">
+        <button onclick="loginUser()" style="margin-top: 10px;">Continue</button>
+    </div>
+
+    <!-- Student Dashboard Section -->
+    <div id="dashboard-section" class="hidden">
+        <!-- Top bar with user info and Log Out button -->
+        <div class="top-bar">
+            <span>Logged in as: <strong id="user-phone-display"></strong></span>
+            <button class="logout-btn" onclick="logoutUser()">Log Out</button>
+        </div>
+        
+        <!-- My Active Bookings Box -->
+        <div class="info-box">
+            📌 <strong>Your Booked Classes:</strong>
+            <div id="my-bookings-list" style="margin-top: 8px;">
+                <em>No bookings yet.</em>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #ddd; margin: 20px 0;">
+
+        <h3>Book a New Class</h3>
+        <div class="form-group">
+            <label for="class-date">Select Date:</label>
+            <input type="date" id="class-date" onchange="updateUI()">
+        </div>
+
+        <div class="form-group">
+            <label for="class-select">Select Class & Time Slot:</label>
+            <select id="class-select">
+                <option value="Math (5:00 PM - 7:00 PM)">Mathematics (5:00 PM - 7:00 PM)</option>
+                <option value="English (7:00 PM - 9:00 PM)">English (7:00 PM - 9:00 PM)</option>
+            </select>
+        </div>
+
+        <button onclick="bookSlot()">Add Booking</button>
+
+        <div class="slots-status">
+            <h3>Availability for Selected Date (Max 20 Seats)</h3>
+            
+            <div class="slot-card">
+                <strong>Mathematics (5:00 PM - 7:00 PM)</strong><br>
+                Enrolled: <span id="math-count">0</span> / 20 seats
+                <div id="math-reminder" class="reminder hidden">⚠️ High demand reminder: More than 7 students are booked for this slot!</div>
+            </div>
+            
+            <div class="slot-card">
+                <strong>English (7:00 PM - 9:00 PM)</strong><br>
+                Enrolled: <span id="english-count">0</span> / 20 seats
+                <div id="english-reminder" class="reminder hidden">⚠️ High demand reminder: More than 7 students are booked for this slot!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Section -->
+    <div class="admin-section">
+        <h3>Tutorial Center Admin Panel</h3>
+        <button onclick="toggleAdminView()" style="background-color: #6c757d;">Open Admin Panel (PIN Protected)</button>
+        
+        <div id="student-list-container" class="hidden" style="margin-top: 15px;">
+            <h4 style="margin-bottom: 5px;">1. Students & Their Booked Classes</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Phone Number</th>
+                        <th>All Booked Classes (Date & Slot)</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body">
+                    <!-- Populated dynamically -->
+                </tbody>
+            </table>
+
+            <h4 style="margin-top: 25px; margin-bottom: 5px;">2. Classes & Enrolled Students</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Class (Date & Time Slot)</th>
+                        <th>Enrolled Students (Phone Numbers)</th>
+                        <th>Total Seats</th>
+                    </tr>
+                </thead>
+                <tbody id="class-table-body">
+                    <!-- Populated dynamically -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPhone = "";
+    const adminPIN = "1234"; // 🔒 Admin PIN code
+
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('class-date').value = today;
+    };
+
+    function getAppData() {
+        let data = localStorage.getItem('tutorial_data_multi');
+        if (!data) {
+            data = {
+                students: {}, // phone: [ { date, slot }, ... ]
+                counts: {}    // "YYYY-MM-DD_SlotName": count
+            };
+            localStorage.setItem('tutorial_data_multi', JSON.stringify(data));
+        }
+        return JSON.parse(data);
+    }
+
+    function saveAppData(data) {
+        localStorage.setItem('tutorial_data_multi', JSON.stringify(data));
+    }
+
+    function loginUser() {
+        const phoneInput = document.getElementById('phone').value.trim();
+        if (!phoneInput) {
+            alert('Please enter a valid phone number.');
+            return;
+        }
+        currentPhone = phoneInput;
+        document.getElementById('user-phone-display').innerText = currentPhone;
+        document.getElementById('phone').value = '';
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('dashboard-section').classList.remove('hidden');
+        updateUI();
+    }
+
+    function logoutUser() {
+        currentPhone = "";
+        document.getElementById('dashboard-section').classList.add('hidden');
+        document.getElementById('login-section').classList.remove('hidden');
+    }
+
+    function bookSlot() {
+        const selectedDate = document.getElementById('class-date').value;
+        const selectedSlot = document.getElementById('class-select').value;
+
+        if (!selectedDate) {
+            alert('Please select a date.');
+            return;
+        }
+
+        let data = getAppData();
+        const newKey = `${selectedDate}_${selectedSlot}`;
+
+        if (!data.students[currentPhone]) {
+            data.students[currentPhone] = [];
+        }
+
+        const alreadyBooked = data.students[currentPhone].some(b => b.date === selectedDate && b.slot === selectedSlot);
+        if (alreadyBooked) {
+            alert('You are already booked for this class on this date.');
+            return;
+        }
+
+        if (!data.counts[newKey]) {
+            data.counts[newKey] = 0;
+        }
+
+        if (data.counts[newKey] >= 20) {
+            alert('Sorry, this date and time slot is fully booked (Maximum 20 seats).');
+            return;
+        }
+
+        data.counts[newKey]++;
+        data.students[currentPhone].push({ date: selectedDate, slot: selectedSlot });
+
+        saveAppData(data);
+        updateUI();
+        alert(`Successfully booked class for ${selectedDate} (${selectedSlot})!`);
+    }
+
+    function cancelBooking(index) {
+        let data = getAppData();
+        let studentBookings = data.students[currentPhone];
+
+        if (!studentBookings || !studentBookings[index]) return;
+
+        let bookingToCancel = studentBookings[index];
+        let key = `${bookingToCancel.date}_${bookingToCancel.slot}`;
+
+        if (data.counts[key] && data.counts[key] > 0) {
+            data.counts[key]--;
+        }
+
+        studentBookings.splice(index, 1);
+
+        if (studentBookings.length === 0) {
+            delete data.students[currentPhone];
+        }
+
+        saveAppData(data);
+        updateUI();
+        alert('Booking cancelled successfully.');
+    }
+
+    function updateUI() {
+        let data = getAppData();
+        const selectedDate = document.getElementById('class-date').value;
+
+        const studentBookings = data.students[currentPhone] || [];
+        const bookingsListElem = document.getElementById('my-bookings-list');
+        bookingsListElem.innerHTML = '';
+
+        if (studentBookings.length === 0) {
+            bookingsListElem.innerHTML = '<em>No bookings yet.</em>';
+        } else {
+            studentBookings.forEach((b, index) => {
+                let item = document.createElement('div');
+                item.className = 'booking-item';
+                item.innerHTML = `<span>📅 <strong>${b.date}</strong> — ${b.slot}</span>
+                                  <button class="cancel-btn" onclick="cancelBooking(${index})">Cancel</button>`;
+                bookingsListElem.appendChild(item);
+            });
+        }
+
+        const mathKey = `${selectedDate}_Math (5:00 PM - 7:00 PM)`;
+        const englishKey = `${selectedDate}_English (7:00 PM - 9:00 PM)`;
+
+        let mathCount = data.counts[mathKey] || 0;
+        let englishCount = data.counts[englishKey] || 0;
+
+        document.getElementById('math-count').innerText = mathCount;
+        document.getElementById('english-count').innerText = englishCount;
+
+        const mathReminder = document.getElementById('math-reminder');
+        if (mathCount > 7) {
+            mathReminder.classList.remove('hidden');
+        } else {
+            mathReminder.classList.add('hidden');
+        }
+
+        const englishReminder = document.getElementById('english-reminder');
+        if (englishCount > 7) {
+            englishReminder.classList.remove('hidden');
+        } else {
+            englishReminder.classList.add('hidden');
+        }
+    }
+
+    function toggleAdminView() {
+        const container = document.getElementById('student-list-container');
+        
+        if (container.classList.contains('hidden')) {
+            let enteredPIN = prompt("Enter Admin Security PIN:");
+            if (enteredPIN !== adminPIN) {
+                if (enteredPIN !== null) {
+                    alert("Incorrect PIN code. Access denied.");
+                }
+                return;
+            }
+        }
+        
+        container.classList.toggle('hidden');
+        
+        if (!container.classList.contains('hidden')) {
+            let data = getAppData();
+            
+            // --- Populate Table 1: Students -> Bookings ---
+            let studentTbody = document.getElementById('student-table-body');
+            studentTbody.innerHTML = '';
+            
+            const students = data.students;
+            const phones = Object.keys(students);
+            
+            if (phones.length === 0) {
+                studentTbody.innerHTML = '<tr><td colspan="2" style="text-align: center;">No students registered yet.</td></tr>';
+            } else {
+                phones.forEach(phone => {
+                    let bookings = students[phone];
+                    let bookingsFormatted = bookings.map(b => `• ${b.date} (${b.slot})`).join('<br>');
+                    let row = `<tr>
+                        <td style="font-weight: bold; vertical-align: top;">${phone}</td>
+                        <td style="vertical-align: top;">${bookingsFormatted}</td>
+                    </tr>`;
+                    studentTbody.innerHTML += row;
+                });
+            }
+
+            // --- Populate Table 2: Classes -> Enrolled Students ---
+            let classTbody = document.getElementById('class-table-body');
+            classTbody.innerHTML = '';
+
+            let classMap = {}; // { "YYYY-MM-DD — Slot": [phone1, phone2] }
+            phones.forEach(phone => {
+                let bookings = students[phone];
+                bookings.forEach(b => {
+                    let classKey = `${b.date} — ${b.slot}`;
+                    if (!classMap[classKey]) {
+                        classMap[classKey] = [];
+                    }
+                    classMap[classKey].push(phone);
+                });
+            });
+
+            let classKeys = Object.keys(classMap).sort(); // Sort classes chronologically/alphabetically
+
+            if (classKeys.length === 0) {
+                classTbody.innerHTML = '<tr><td colspan="3" style="text-align: center;">No class enrollments yet.</td></tr>';
+            } else {
+                classKeys.forEach(classKey => {
+                    let enrolledPhones = classMap[classKey];
+                    let row = `<tr>
+                        <td style="font-weight: bold; vertical-align: top;">${classKey}</td>
+                        <td style="vertical-align: top;">${enrolledPhones.join(', ')}</td>
+                        <td style="vertical-align: top;">${enrolledPhones.length} / 20</td>
+                    </tr>`;
+                    classTbody.innerHTML += row;
+                });
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
