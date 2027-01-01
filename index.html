@@ -1,534 +1,122 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Axiom Tutorial Center Portal</title>
-    <!-- Firebase App (Modular CDN) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyDGH1-W4Dg4WwvqQwTGOBMCULsAe59FYJM",
-            authDomain: "axiom-bbfever.firebaseapp.com",
-            projectId: "axiom-bbfever",
-            storageBucket: "axiom-bbfever.firebasestorage.app",
-            messagingSenderId: "1052773759082",
-            appId: "1:1052773759082:web:695170430c9ab24f97f213",
-            measurementId: "G-QZZ3N7TGR5"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        window.db = db;
-        window.FirestoreAPI = { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where };
-    </script>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-        }
-        .container {
-            background: #ffffff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 800px;
-        }
-        h2, h3 { color: #333; text-align: center; }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        button {
-            background-color: #007BFF; color: white; border: none; padding: 12px;
-            width: 100%; border-radius: 4px; font-size: 16px; cursor: pointer;
-            margin-top: 5px;
-        }
-        button:hover { background-color: #0056b3; }
-        .top-bar {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 20px; background: #f1f1f1; padding: 10px 15px; border-radius: 4px;
-        }
-        .lang-btn { background-color: #6c757d; width: auto; padding: 5px 10px; font-size: 13px; }
-        .logout-btn { background-color: #d9534f; width: auto; padding: 6px 12px; font-size: 14px; }
-        .info-box { background: #e7f3fe; border-left: 4px solid #2196F3; padding: 15px; margin-bottom: 20px; border-radius: 4px; font-size: 14px; }
-        .booking-item {
-            display: flex; justify-content: space-between; align-items: center;
-            background: #fff; padding: 8px 12px; border: 1px solid #ddd; margin-top: 6px; border-radius: 4px; font-size: 13px;
-        }
-        .admin-section { margin-top: 35px; border-top: 2px dashed #ccc; padding-top: 20px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f1f1f1; }
-        .hidden { display: none; }
-        .status-pending { color: #f0ad4e; font-weight: bold; }
-        .status-approved { color: #5cb85c; font-weight: bold; }
-    </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutorial Center | Class Portal</title>
+<style>
+:root{--ink:#202e37;--muted:#667880;--primary:#24746c;--primary-dark:#17564f;--bg:#f4f6f4;--line:#dce5e1;--soft:#e7f2ed;--white:#fff;--radius:16px;--shadow:0 6px 24px #244a3c0b;--orange:#9b5c12;--orange-bg:#fff0d6}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}button,input,select{font:inherit}button,select{cursor:pointer}button{border:0;background:var(--primary);color:white;border-radius:9px;padding:11px 17px;font-weight:650;min-height:42px}button:hover{background:var(--primary-dark)}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{border:1px solid var(--line);background:#fff;color:var(--ink)}button.secondary:hover{background:var(--soft)}button.text-btn{background:transparent;color:var(--primary);padding:6px 9px;min-height:34px}button.text-btn:hover{background:var(--soft)}button.danger{color:#a53c34;background:#faece9}a{color:var(--primary)}input,select{width:100%;min-height:44px;border-radius:9px;border:1px solid #cbd8d2;background:#fff;color:var(--ink);padding:10px 12px}input:focus,select:focus,button:focus-visible{outline:3px solid #a9d9c6;outline-offset:2px}label{display:block;font-weight:650;font-size:13px;margin-bottom:6px}.field{margin-bottom:17px}.field small,.muted{color:var(--muted)}.small{font-size:13px}.eyebrow{font-weight:750;color:var(--primary);font-size:12px;letter-spacing:.10em;text-transform:uppercase}.top{background:white;border-bottom:1px solid var(--line);padding:17px 30px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:17px}.brand-icon{height:38px;width:38px;border-radius:10px;background:var(--primary);color:white;display:grid;place-content:center;font-size:22px}.brand small{display:block;font-weight:450;font-size:12px;color:var(--muted)}.top-actions{display:flex;align-items:center;gap:10px}.switch{display:flex;background:#f0f3f1;border-radius:9px;padding:3px}.switch button{border-radius:7px;background:transparent;color:var(--muted);min-height:34px;padding:6px 10px;font-size:13px}.switch button.selected{background:#fff;color:var(--primary);box-shadow:0 1px 5px #0001}.shell{max-width:1320px;margin:auto;padding:34px 26px 60px}.login{max-width:1000px;margin:50px auto 0;display:grid;grid-template-columns:1.1fr 1fr;min-height:520px;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:white;box-shadow:var(--shadow)}.login-intro{padding:48px;background:#153f3e;color:#dcece7;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}.login-intro::after{content:"";position:absolute;width:400px;height:400px;border:1px solid #ffffff13;border-radius:50%;right:-220px;bottom:-150px;box-shadow:0 0 0 45px #ffffff06,0 0 0 100px #ffffff04;pointer-events:none}.login-intro .eyebrow{color:#a5d4c2}.login-intro h1{font-size:clamp(30px,4vw,47px);line-height:1.16;margin:18px 0 20px;color:white;letter-spacing:-.04em}.login-intro p{max-width:350px}.intro-points{display:grid;gap:16px;position:relative;z-index:1}.intro-points div{display:flex;align-items:center;gap:12px}.mini-icon{background:#ffffff13;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;font-weight:bold}.login-form{padding:42px;align-self:center}.login-form h2{font-size:25px;letter-spacing:-.02em;margin:14px 0 3px}.login-form>p{margin:0 0 25px}.login-form .switch{width:100%;display:grid;grid-template-columns:1fr 1fr}.wide{width:100%}.demo-box{background:#f5f8f6;border:1px dashed #c4d7ce;border-radius:11px;font-size:13px;padding:12px 14px;margin-top:18px}.demo-box button{font-size:13px}.notice{background:#fff5df;border:1px solid #f0d5ab;color:#79501b;padding:10px 13px;border-radius:9px;margin-bottom:16px;font-size:13px}.layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:28px}.sidebar{align-self:start;position:sticky;top:16px}.nav-label{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.09em;margin:15px 11px 10px}.sidebar button{display:flex;text-align:left;gap:11px;width:100%;align-items:center;background:transparent;color:var(--muted);font-weight:650;padding:12px;margin:4px 0}.sidebar button.active{background:#deeee7;color:var(--primary-dark)}.sidebar button:hover{background:var(--soft)}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:25px}.pagehead h1{margin:0 0 4px;font-size:30px;letter-spacing:-.035em;line-height:1.25}.pagehead p{margin:0;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px}.stat{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:19px 20px}.stat .value{font-size:30px;font-weight:750;line-height:1.1;margin-top:9px;color:var(--primary-dark)}.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:23px;margin-bottom:20px;min-width:0}.panel h2{font-size:19px;margin:0 0 17px;letter-spacing:-.01em}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panel-head h2{margin:0}.grid2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px}.grid2equal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.list-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.list-item:last-child{border:0}.list-item:first-of-type{border-top:1px solid var(--line)}.class-title{font-weight:700}.date-box{background:var(--soft);color:var(--primary-dark);border-radius:10px;width:54px;height:55px;text-align:center;flex-shrink:0;padding:5px;font-weight:700;line-height:1.2}.date-box b{font-size:22px;display:block}.date-box span{font-size:11px;text-transform:uppercase}.class-info{display:flex;align-items:center;gap:13px;min-width:0}.badge{display:inline-flex;align-items:center;font-size:12px;background:#edf0ef;color:#66736d;border-radius:20px;padding:5px 9px;white-space:nowrap;font-weight:700}.badge.approved,.badge.booked,.badge.attended{color:#216353;background:#e2f2e9}.badge.pending{color:var(--orange);background:var(--orange-bg)}.badge.rejected,.badge.cancelled,.badge.absent{color:#9c4238;background:#fbe9e7}.empty{color:var(--muted);padding:27px 12px;text-align:center;background:#f8faf9;border:1px dashed var(--line);border-radius:10px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px;font-size:14px}th{text-align:left;color:var(--muted);font-size:12px;font-weight:700;background:#f6f8f7;white-space:nowrap}td,th{padding:12px 13px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}.table-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.calendar-head h2{margin:0}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}.weekday{text-align:center;background:#f3f7f5;font-size:12px;font-weight:700;color:var(--muted);padding:9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.day{position:relative;border-radius:0;background:#fff;color:var(--ink);border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:104px;display:flex;flex-direction:column;gap:4px;text-align:left;padding:8px;min-width:0;font-weight:500;overflow:hidden}.day:hover{background:#f4f9f5}.day.selected{background:#eef7f2;box-shadow:inset 0 0 0 2px var(--primary)}.day.blank{background:#f9fbfa;pointer-events:none}.day strong{font-size:12px}.day.today strong{background:var(--primary);color:#fff;border-radius:20px;width:22px;text-align:center}.event{background:#e4f0e9;color:#20594d;border-radius:5px;font-size:11px;padding:3px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;font-weight:650}.day .more{font-size:10px;color:var(--muted)}.calendar-detail .list-item{align-items:start}.calendar-detail .list-item p{margin:4px 0}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar input{max-width:180px}.mode{font-size:12px;display:inline-block;border-radius:20px;padding:5px 9px;color:#806026;background:#fff1d5;font-weight:650}.mode.live{background:#e2f3e7;color:#206340}.error{color:#a33b32;font-size:13px;background:#fcebe9;padding:10px 12px;border-radius:9px;margin:12px 0}.success{background:#e0f0e8;color:#17564f;padding:10px 12px;border-radius:9px;margin:12px 0}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:20;box-shadow:0 5px 25px #0002;max-width:90vw;font-size:14px;display:none}.modal-backdrop{position:fixed;inset:0;z-index:15;background:#14292780;display:flex;align-items:center;justify-content:center;padding:20px}.modal{background:white;width:100%;max-width:620px;max-height:90vh;overflow:auto;border-radius:16px;padding:24px;box-shadow:0 12px 60px #0003}.modal h2{margin:0}.modal .panel-head{margin-bottom:20px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 24px}.loading{margin:60px auto;text-align:center;color:var(--muted)}.nowrap{white-space:nowrap}.section-gap{height:10px}
+@media(max-width:1050px){.grid2{grid-template-columns:1fr}.layout{grid-template-columns:175px minmax(0,1fr);gap:18px}.panel{padding:18px}.day{min-height:83px}}
+@media(max-width:760px){.top{padding:13px 15px;gap:8px}.brand{font-size:14px;gap:8px}.brand small{display:none}.brand-icon{width:32px;height:32px;font-size:18px}.top-actions{gap:5px}.top-actions .mode{display:none}.shell{padding:19px 12px 35px}.login{margin:12px auto;grid-template-columns:1fr;min-height:0}.login-intro{padding:24px}.login-intro h1{font-size:31px;margin:10px 0}.intro-points{display:none}.login-form{padding:24px}.layout{display:block}.sidebar{position:static;display:flex;overflow-x:auto;gap:5px;margin-bottom:20px}.sidebar .nav-label{display:none}.sidebar button{width:auto;white-space:nowrap;flex-shrink:0;margin:0;padding:9px 12px;min-height:40px;font-size:13px}.pagehead h1{font-size:25px}.pagehead{flex-wrap:wrap}.cards{gap:7px}.stat{padding:10px}.stat .value{font-size:22px}.stat .small{font-size:11px}.panel{padding:16px}.grid2equal{grid-template-columns:1fr;gap:0}.calendar-grid{font-size:11px}.day{min-height:68px;padding:4px}.event{font-size:9px;padding:2px}.weekday{padding:6px}.form-row{grid-template-columns:1fr;gap:0}.calendar-head h2{font-size:15px}.calendar-head button{padding:8px 10px}.list-item{align-items:flex-start}.class-info{gap:8px}.date-box{width:43px;height:49px}.date-box b{font-size:20px}.list-item .table-actions{justify-content:end}}
+</style></head>
 <body>
-
-<div class="container">
-    <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
-        <button class="lang-btn" onclick="toggleLanguage()">🌐 中文 / English</button>
-    </div>
-
-    <h2 id="portal-title">Axiom Tutorial Center Portal</h2>
-    
-    <!-- Login Section -->
-    <div id="login-section" class="form-group">
-        <label id="lbl-lastname" for="login-lastname">Last Name (姓氏):</label>
-        <input type="text" id="login-lastname" placeholder="e.g., Chan">
-        
-        <label id="lbl-phone" for="login-phone" style="margin-top: 15px;">Phone Number (電話):</label>
-        <input type="tel" id="login-phone" placeholder="e.g., 555-0199">
-        
-        <button onclick="loginUser()" style="margin-top: 15px;" id="btn-login">Log In / 登入</button>
-    </div>
-
-    <!-- Student Dashboard Section -->
-    <div id="dashboard-section" class="hidden">
-        <div class="top-bar">
-            <span><span id="txt-loggedin">Logged in as</span>: <strong id="user-display"></strong></span>
-            <button class="logout-btn" onclick="logoutUser()" id="btn-logout">Log Out</button>
-        </div>
-        
-        <div class="info-box">
-            📌 <strong id="txt-mybookings">Your Booked Classes:</strong>
-            <div id="my-bookings-list" style="margin-top: 8px;">
-                <em>Loading...</em>
-            </div>
-        </div>
-
-        <hr style="border: 0; border-top: 1px solid #ddd; margin: 20px 0;">
-
-        <h3 id="txt-action-title">Manage Bookings (Add or Change Class)</h3>
-        
-        <div class="form-group">
-            <label id="lbl-action-type">Action Type:</label>
-            <select id="action-type-select" onchange="toggleActionFields()">
-                <option value="add">Add New Class / 加課</option>
-                <option value="change">Change Existing Class / 更改課程</option>
-            </select>
-        </div>
-
-        <div id="change-class-container" class="form-group hidden">
-            <label id="lbl-select-existing">Select Existing Class to Change:</label>
-            <select id="existing-booking-select"></select>
-        </div>
-
-        <div class="form-group">
-            <label id="lbl-new-date">New Date:</label>
-            <input type="date" id="class-date">
-        </div>
-
-        <div class="form-group">
-            <label id="lbl-new-time">Time & Subject:</label>
-            <select id="class-select">
-                <option value="Math (5:00 PM - 7:00 PM)">Mathematics (5:00 PM - 7:00 PM)</option>
-                <option value="English (7:00 PM - 9:00 PM)">English (7:00 PM - 9:00 PM)</option>
-            </select>
-        </div>
-
-        <button onclick="submitBookingRequest()" id="btn-submit-req">Submit Request (Wait for Admin Approval)</button>
-    </div>
-
-    <!-- Admin & Calendar Section -->
-    <div class="admin-section">
-        <h3 id="txt-admin-title">Tutorial Center Admin & Calendar Panel</h3>
-        <button onclick="toggleAdminView()" style="background-color: #6c757d;" id="btn-open-admin">Open Admin & Calendar Panel (PIN Protected)</button>
-        
-        <div id="admin-panel-container" class="hidden" style="margin-top: 15px;">
-            <h4>1. Manage Students & Class Lists</h4>
-            <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
-                <h5>Add / Update Student Record</h5>
-                <input type="text" id="adm-student-lastname" placeholder="Last Name" style="margin-bottom:8px;">
-                <input type="text" id="adm-student-name" placeholder="Full Name" style="margin-bottom:8px;">
-                <input type="tel" id="adm-student-phone" placeholder="Phone Number" style="margin-bottom:8px;">
-                <input type="number" id="adm-student-price" placeholder="Class Unit Price ($)" style="margin-bottom:8px;">
-                <button onclick="saveStudent()" style="background-color: #28a745;">Save Student</button>
-            </div>
-
-            <h4>2. Pending Booking / Change Requests</h4>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Student</th>
-                        <th>Request Type</th>
-                        <th>Details</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="requests-table-body">
-                    <tr><td colspan="4" style="text-align:center;">No pending requests.</td></tr>
-                </tbody>
-            </table>
-
-            <h4 style="margin-top: 25px;">3. Student Roster & Stats</h4>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Last Name</th>
-                        <th>Name</th>
-                        <th>Phone</th>
-                        <th>Unit Price</th>
-                        <th>Total Taken</th>
-                        <th>Taken This Month</th>
-                    </tr>
-                </thead>
-                <tbody id="student-table-body"></tbody>
-            </table>
-
-            <h4 style="margin-top: 25px;">4. Calendar Dashboard (Classes & Attendance)</h4>
-            <div id="calendar-dashboard" style="margin-top: 10px;">
-                <!-- Calendar view populated dynamically -->
-            </div>
-        </div>
-    </div>
-</div>
-
+<header class="top"><div class="brand"><div class="brand-icon" aria-hidden="true">▤</div><div>Tutorial Center<small id="brand-sub">Class management</small></div></div><div class="top-actions"><span id="mode" class="mode"></span><div class="switch" id="language"></div><button id="logout" class="secondary" hidden></button></div></header>
+<main class="shell" id="app"><div class="loading">Loading…</div></main>
+<footer id="footer">Tutorial Center · Class Portal</footer><div id="toast" role="status" class="toast"></div><div id="modal-root"></div>
 <script>
-    let currentLang = 'en';
-    let currentUser = null; // { lastname, phone, name }
-    let adminPIN = "1234";
-
-    const translations = {
-        en: {
-            title: "Axiom Tutorial Center Portal",
-            loginLastname: "Last Name:",
-            loginPhone: "Phone Number:",
-            loginBtn: "Log In",
-            loggedin: "Logged in as",
-            logout: "Log Out",
-            myBookings: "Your Booked Classes & Requests:",
-            actionTitle: "Manage Bookings (Add or Change Class)",
-            actionType: "Action Type:",
-            addOption: "Add New Class",
-            changeOption: "Change Existing Class",
-            selectExisting: "Select Existing Class to Change:",
-            newDate: "New Date:",
-            newTime: "Time & Subject:",
-            submitReq: "Submit Request (Wait for Admin Approval)",
-            adminTitle: "Tutorial Center Admin & Calendar Panel",
-            openAdmin: "Open Admin & Calendar Panel (PIN Protected)"
-        },
-        zh: {
-            title: "Axiom 補習中心學生門戶",
-            loginLastname: "姓氏 (Last Name):",
-            loginPhone: "電話號碼 (Phone Number):",
-            loginBtn: "登入",
-            loggedin: "登入賬號",
-            logout: "登出",
-            myBookings: "您已預約及申請中的課程：",
-            actionTitle: "管理課程 (加課或更改課程)",
-            actionType: "操作類型:",
-            addOption: "新增課程 (加課)",
-            changeOption: "更改現有課程",
-            selectExisting: "選擇要更改的現有課程：",
-            newDate: "新日期:",
-            newTime: "時間與科目:",
-            submitReq: "提交申請 (等待管理員批准)",
-            adminTitle: "補習中心管理與日曆面板",
-            openAdmin: "打開管理與日曆面板 (需密碼)"
-        }
-    };
-
-    function toggleLanguage() {
-        currentLang = currentLang === 'en' ? 'zh' : 'en';
-        let t = translations[currentLang];
-        document.getElementById('portal-title').innerText = t.title;
-        document.getElementById('lbl-lastname').innerText = t.loginLastname;
-        document.getElementById('lbl-phone').innerText = t.loginPhone;
-        document.getElementById('btn-login').innerText = t.loginBtn;
-        document.getElementById('txt-loggedin').innerText = t.loggedin;
-        document.getElementById('btn-logout').innerText = t.logout;
-        document.getElementById('txt-mybookings').innerText = t.myBookings;
-        document.getElementById('txt-action-title').innerText = t.actionTitle;
-        document.getElementById('lbl-action-type').innerText = t.actionType;
-        document.getElementById('lbl-select-existing').innerText = t.selectExisting;
-        document.getElementById('lbl-new-date').innerText = t.newDate;
-        document.getElementById('lbl-new-time').innerText = t.newTime;
-        document.getElementById('btn-submit-req').innerText = t.submitReq;
-        document.getElementById('txt-admin-title').innerText = t.adminTitle;
-        document.getElementById('btn-open-admin').innerText = t.openAdmin;
-    }
-
-    async function loginUser() {
-        const lastname = document.getElementById('login-lastname').value.trim();
-        const phone = document.getElementById('login-phone').value.trim();
-        if(!lastname || !phone) {
-            alert('Please enter both Last Name and Phone Number.');
-            return;
-        }
-
-        // Verify or register student in Firestore
-        const db = window.db;
-        const { collection, getDocs, query, where, addDoc } = window.FirestoreAPI;
-        
-        const q = query(collection(db, "students"), where("phone", "==", phone));
-        const querySnapshot = await getDocs(q);
-
-        let studentData = null;
-        if(querySnapshot.empty) {
-            // Auto-register student if first login
-            studentData = { lastname, name: lastname + " Student", phone, unitPrice: 200, totalTaken: 0 };
-            await addDoc(collection(db, "students"), studentData);
-        } else {
-            studentData = querySnapshot.docs[0].data();
-        }
-
-        currentUser = studentData;
-        document.getElementById('user-display').innerText = `${currentUser.lastname} (${currentUser.phone})`;
-        document.getElementById('login-section').classList.add('hidden');
-        document.getElementById('dashboard-section').classList.remove('hidden');
-        loadStudentBookings();
-    }
-
-    function logoutUser() {
-        currentUser = null;
-        document.getElementById('dashboard-section').classList.add('hidden');
-        document.getElementById('login-section').classList.remove('hidden');
-    }
-
-    function toggleActionFields() {
-        const type = document.getElementById('action-type-select').value;
-        const changeContainer = document.getElementById('change-class-container');
-        if(type === 'change') {
-            changeContainer.classList.remove('hidden');
-        } else {
-            changeContainer.classList.add('hidden');
-        }
-    }
-
-    async function loadStudentBookings() {
-        if(!currentUser) return;
-        const db = window.db;
-        const { collection, getDocs, query, where } = window.FirestoreAPI;
-
-        const q = query(collection(db, "bookings"), where("phone", "==", currentUser.phone));
-        const snapshot = await getDocs(q);
-
-        let listElem = document.getElementById('my-bookings-list');
-        let existingSelect = document.getElementById('existing-booking-select');
-        listElem.innerHTML = '';
-        existingSelect.innerHTML = '';
-
-        if(snapshot.empty) {
-            listElem.innerHTML = '<em>No bookings or requests yet.</em>';
-            return;
-        }
-
-        snapshot.forEach(docSnap => {
-            let b = docSnap.data();
-            let id = docSnap.id;
-
-            let item = document.createElement('div');
-            item.className = 'booking-item';
-            let statusBadge = b.status === 'approved' 
-                ? `<span class="status-approved">Approved</span>` 
-                : `<span class="status-pending">Pending Approval</span>`;
-            
-            item.innerHTML = `<span>📅 <strong>${b.date}</strong> — ${b.subject} [${statusBadge}]</span>`;
-            listElem.appendChild(item);
-
-            if(b.status === 'approved') {
-                let opt = document.createElement('option');
-                opt.value = id;
-                opt.textContent = `${b.date} - ${b.subject}`;
-                existingSelect.appendChild(opt);
-            }
-        });
-    }
-
-    async function submitBookingRequest() {
-        const actionType = document.getElementById('action-type-select').value;
-        const date = document.getElementById('class-date').value;
-        const subject = document.getElementById('class-select').value;
-
-        if(!date) {
-            alert('Please select a date.');
-            return;
-        }
-
-        const db = window.db;
-        const { addDoc, collection } = window.FirestoreAPI;
-
-        let requestData = {
-            phone: currentUser.phone,
-            lastname: currentUser.lastname,
-            name: currentUser.name || currentUser.lastname,
-            action: actionType, // 'add' or 'change'
-            date: date,
-            subject: subject,
-            status: 'pending',
-            existingBookingId: actionType === 'change' ? document.getElementById('existing-booking-select').value : null,
-            timestamp: new Date().toISOString()
-        };
-
-        await addDoc(collection(db, "requests"), requestData);
-        alert('Booking request submitted successfully! Waiting for admin approval.');
-        loadStudentBookings();
-    }
-
-    async function toggleAdminView() {
-        const container = document.getElementById('admin-panel-container');
-        if(container.classList.contains('hidden')) {
-            let pin = prompt("Enter Admin PIN (default 1234):");
-            if(pin !== adminPIN) {
-                alert("Incorrect PIN.");
-                return;
-            }
-        }
-        container.classList.toggle('hidden');
-        if(!container.classList.contains('hidden')) {
-            loadAdminData();
-        }
-    }
-
-    async function saveStudent() {
-        let lastname = document.getElementById('adm-student-lastname').value;
-        let name = document.getElementById('adm-student-name').value;
-        let phone = document.getElementById('adm-student-phone').value;
-        let unitPrice = parseFloat(document.getElementById('adm-student-price').value) || 0;
-
-        if(!lastname || !phone) {
-            alert('Last name and phone are required.');
-            return;
-        }
-
-        const db = window.db;
-        const { addDoc, collection } = window.FirestoreAPI;
-        await addDoc(collection(db, "students"), { lastname, name, phone, unitPrice, totalTaken: 0 });
-        alert('Student saved!');
-        loadAdminData();
-    }
-
-    async function loadAdminData() {
-        const db = window.db;
-        const { collection, getDocs, doc, updateDoc, deleteDoc, addDoc } = window.FirestoreAPI;
-
-        // 1. Load Requests
-        const reqSnap = await getDocs(collection(db, "requests"));
-        let reqTbody = document.getElementById('requests-table-body');
-        reqTbody.innerHTML = '';
-        let requestsList = [];
-        reqSnap.forEach(d => requestsList.push({ id: d.id, ...d.data() }));
-
-        if(requestsList.length === 0) {
-            reqTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No pending requests.</td></tr>`;
-        } else {
-            requestsList.forEach(r => {
-                if(r.status === 'pending') {
-                    let row = `<tr>
-                        <td>${r.lastname} (${r.phone})</td>
-                        <td>${r.action.toUpperCase()}</td>
-                        <td>${r.date} - ${r.subject}</td>
-                        <td>
-                            <button onclick="approveRequest('${r.id}')" style="background:#5cb85c; padding:5px 10px; width:auto;">Approve</button>
-                            <button onclick="rejectRequest('${r.id}')" style="background:#d9534f; padding:5px 10px; width:auto;">Reject</button>
-                        </td>
-                    </tr>`;
-                    reqTbody.innerHTML += row;
-                }
-            });
-        }
-
-        // 2. Load Students
-        const studSnap = await getDocs(collection(db, "students"));
-        const bookSnap = await getDocs(collection(db, "bookings"));
-        
-        let studentsTbody = document.getElementById('student-table-body');
-        studentsTbody.innerHTML = '';
-
-        let currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
-        let allBookings = [];
-        bookSnap.forEach(d => allBookings.push(d.data()));
-
-        studSnap.forEach(d => {
-            let s = d.data();
-            let monthTaken = allBookings.filter(b => b.phone === s.phone && b.date.startsWith(currentMonth)).length;
-            let totalTaken = allBookings.filter(b => b.phone === s.phone).length;
-
-            let row = `<tr>
-                <td>${s.lastname || ''}</td>
-                <td>${s.name || ''}</td>
-                <td>${s.phone}</td>
-                <td>$${s.unitPrice || 0}</td>
-                <td>${totalTaken}</td>
-                <td>${monthTaken}</td>
-            </tr>`;
-            studentsTbody.innerHTML += row;
-        });
-
-        // 3. Calendar Dashboard
-        let calendarDiv = document.getElementById('calendar-dashboard');
-        calendarDiv.innerHTML = '';
-        let classMap = {}; // "YYYY-MM-DD | Subject": [names...]
-        allBookings.forEach(b => {
-            let key = `${b.date} | ${b.subject}`;
-            if(!classMap[key]) classMap[key] = [];
-            classMap[key].push(`${b.name} (${b.phone})`);
-        });
-
-        let sortedKeys = Object.keys(classMap).sort();
-        if(sortedKeys.length === 0) {
-            calendarDiv.innerHTML = '<em>No scheduled classes with attendees yet.</em>';
-        } else {
-            let tableHTML = `<table><thead><tr><th>Date & Class Subject</th><th>Attendees</th></tr></thead><tbody>`;
-            sortedKeys.forEach(k => {
-                tableHTML += `<tr><td><strong>${k}</strong></td><td>${classMap[k].join(', ')}</td></tr>`;
-            });
-            tableHTML += `</tbody></table>`;
-            calendarDiv.innerHTML = tableHTML;
-        }
-    }
-
-    async function approveRequest(reqId) {
-        const db = window.db;
-        const { doc, getDoc, updateDoc, addDoc, deleteDoc, collection } = window.FirestoreAPI;
-        
-        // Find request
-        const reqRef = doc(db, "requests", reqId);
-        // For simplicity in client script, fetch all requests or query
-        const reqSnap = await getDocs(collection(db, "requests"));
-        let reqData = null;
-        reqSnap.forEach(d => { if(d.id === reqId) reqData = d.data(); });
-
-        if(!reqData) return;
-
-        if(reqData.action === 'add') {
-            await addDoc(collection(db, "bookings"), {
-                phone: reqData.phone,
-                lastname: reqData.lastname,
-                name: reqData.name,
-                date: reqData.date,
-                subject: reqData.subject,
-                status: 'approved'
-            });
-        } else if(reqData.action === 'change' && reqData.existingBookingId) {
-            // Update existing booking
-            const bookingRef = doc(db, "bookings", reqData.existingBookingId);
-            await updateDoc(bookingRef, { date: reqData.date, subject: reqData.subject });
-        }
-
-        await updateDoc(reqRef, { status: 'approved' });
-        alert('Request approved successfully!');
-        loadAdminData();
-    }
-
-    async function rejectRequest(reqId) {
-        const db = window.db;
-        const { doc, updateDoc, collection, getDocs } = window.FirestoreAPI;
-        // In a production app you can delete or mark as rejected
-        alert('Request rejected.');
-        loadAdminData();
-    }
-</script>
-
-</body>
-</html>
+/* FIREBASE CONFIGURATION — Axiom (axiom-bbfever).
+   Requires Firebase Authentication and the existing studentLogin and portal
+   callable Cloud Functions deployed in asia-east2.
+   The web config is public; never insert a service account key here. */
+const CONFIG = {
+  mode: "firebase",
+  timeZone: "Asia/Hong_Kong",
+  region: "asia-east2",
+  firebase: {
+    apiKey: "AIzaSyDGH1-W4Dg4WwvqQwTGOBMCULsAe59FYJM",
+    authDomain: "axiom-bbfever.firebaseapp.com",
+    projectId: "axiom-bbfever",
+    storageBucket: "axiom-bbfever.firebasestorage.app",
+    messagingSenderId: "1052773759082",
+    appId: "1:1052773759082:web:695170430c9ab24f97f213",
+    measurementId: "G-QZZ3N7TGR5"
+  }
+};
+const translations={
+en:{student:"Student",admin:"Admin",portal:"Class management",demo:"Demo mode",live:"Firebase",logout:"Sign out",welcome:"Your learning schedule, simplified.",intro:"Manage your classes and make scheduling requests from one place.",intro1:"View your booked classes",intro2:"Request new classes or schedule changes",intro3:"Track request approval",signIn:"Sign in",loginStudent:"Use your registered last name and phone number.",loginAdmin:"Sign in with your administrator account.",last:"Last name",first:"Name",phone:"Phone number",email:"Email",password:"Password",continue:"Sign in",demoStudent:"Try a sample student",demoAdmin:"Try admin dashboard",demoHint:"Demo uses fictional records stored only in this browser. No Firebase data is connected.",demoCred:"Chan · 91234567",myClasses:"My classes",newClass:"Add class",changeClass:"Change class",requests:"Requests",hello:"Hello",mySubtitle:"Check your schedule or request a class change.",upcoming:"Upcoming classes",booked:"Booked",pending:"Pending",approved:"Approved",rejected:"Rejected",attended:"Attended",absent:"Absent",changed:"Changed",cancelled:"Cancelled",noClasses:"No classes to display.",date:"Date",time:"Time",subject:"Subject",selectDate:"Select date",selectTime:"Select time",selectSubject:"Select subject",selectOld:"Select an existing class",submit:"Submit request",approvalNote:"Your class will only be booked after admin approval.",changeNote:"Your existing booking stays in place until the change is approved.",addRequest:"Request a new class",changeRequest:"Request a class change",choose:"Choose…",noSlots:"No classes available on this date.",noRequests:"No requests yet.",requestSent:"Request submitted. Waiting for admin approval.",activeBookings:"Your booked classes",pastBookings:"Past classes",requestHistory:"Request history",add:"Add",change:"Change",refresh:"Refresh",error:"Something went wrong. Please try again.",invalidLogin:"Last name or phone number is not recognized.",invalidAdmin:"Admin sign-in failed. Check your credentials.",invalid:"Please complete all fields.",duplicate:"You already have a booking or pending request for this class.",unavailable:"This class or booking is no longer available.",nothing:"No available options",from:"From",to:"To",requested:"Requested",back:"Back",close:"Close",loading:"Loading…",saving:"Saving…",all:"All",request:"Request",noUpcoming:"No upcoming booked classes. Add a class to get started.",today:"Today"},
+zh:{student:"學生",admin:"管理員",portal:"課堂管理",demo:"示範模式",live:"Firebase",logout:"登出",welcome:"輕鬆管理你的學習時間表。",intro:"在同一平台查看課堂、申請加堂及更改上課時間。",intro1:"查看已預約課堂",intro2:"申請加堂或更改課堂",intro3:"追蹤申請審批進度",signIn:"登入",loginStudent:"請輸入已登記的姓氏及電話號碼。",loginAdmin:"請使用管理員帳戶登入。",last:"姓氏",first:"名字",phone:"電話號碼",email:"電郵",password:"密碼",continue:"登入",demoStudent:"試用學生帳戶",demoAdmin:"試用管理員介面",demoHint:"示範使用本瀏覽器內的虛構資料，未連接 Firebase。",demoCred:"Chan · 91234567",myClasses:"我的課堂",newClass:"加堂",changeClass:"改堂",requests:"申請紀錄",hello:"你好",mySubtitle:"查看課堂時間表或提交加堂及改堂申請。",upcoming:"即將上課",booked:"已預約",pending:"待審批",approved:"已批准",rejected:"已拒絕",attended:"已出席",absent:"缺席",changed:"已更改",cancelled:"已取消",noClasses:"暫無課堂。",date:"日期",time:"時間",subject:"科目",selectDate:"選擇日期",selectTime:"選擇時間",selectSubject:"選擇科目",selectOld:"選擇現有課堂",submit:"提交申請",approvalNote:"管理員批准後，才會確認課堂預約。",changeNote:"改堂申請獲批准前，原有課堂將保留。",addRequest:"申請加堂",changeRequest:"申請改堂",choose:"請選擇…",noSlots:"此日期沒有可選課堂。",noRequests:"暫無申請紀錄。",requestSent:"申請已提交，等待管理員審批。",activeBookings:"已預約課堂",pastBookings:"過往課堂",requestHistory:"申請紀錄",add:"加堂",change:"改堂",refresh:"重新整理",error:"發生錯誤，請稍後再試。",invalidLogin:"姓氏或電話號碼不正確。",invalidAdmin:"管理員登入失敗，請檢查帳戶資料。",invalid:"請填寫所有欄位。",duplicate:"你已有此課堂的預約或待審批申請。",unavailable:"此課堂或預約已不再可用。",nothing:"沒有可選時段",from:"原有課堂",to:"新課堂",requested:"申請時間",back:"返回",close:"關閉",loading:"載入中…",saving:"儲存中…",all:"全部",request:"申請",noUpcoming:"暫無即將上課的課堂，請申請加堂。",today:"今天"}
+};
+const subjectMap={Mathematics:"數學",Math:"數學",English:"英文",Chinese:"中文",Science:"科學",Physics:"物理",Chemistry:"化學",Biology:"生物"};
+const $=s=>document.querySelector(s), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang=(()=>{try{return localStorage.getItem("tc_language")==="zh"?"zh":"en"}catch{return"en"}})(),role="student",session=null,data=null,view="",calendarMonth="",selectedDay="",adminMonth="",classSearch="",studentSearch="",formState={},busy=false,toastTimer;
+const t=k=>translations[lang][k]||k,subject=c=>lang==="zh"?(c.subjectZh||subjectMap[c.subject]||c.subject):c.subject;
+function today(){const parts=new Intl.DateTimeFormat("en",{timeZone:CONFIG.timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p=k=>parts.find(x=>x.type===k).value;return p("year")+"-"+p("month")+"-"+p("day")}
+function dateShift(d,n){let x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function dateText(d){return d?new Intl.DateTimeFormat(lang==="zh"?"zh-Hant":"en-GB",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(d+"T12:00:00Z")):"—"}
+function dateBox(d){const dt=new Date(d+"T12:00:00Z");return '<div class="date-box"><span>'+esc(new Intl.DateTimeFormat(lang==="zh"?"zh-Hant":"en",{month:"short",timeZone:"UTC"}).format(dt))+'</span><b>'+dt.getUTCDate()+'</b></div>'}
+function timeLabel(c){return c.start+(c.end?" – "+c.end:"")}
+const classLabel=c=>c?dateText(c.date)+" · "+timeLabel(c)+" · "+subject(c):"—";
+const sortClass=(a,b)=> (a.date+a.start).localeCompare(b.date+b.start);
+const active=b=>["booked","attended","absent"].includes(b.status);
+function findClass(id){return data?.classes.find(c=>c.id===id)}function findStudent(id){return data?.students?.find(s=>s.id===id)}function name(s){return s? s.lastName+" "+s.firstName:"Unknown student"}
+const badge=status=>'<span class="badge '+esc(status)+'">'+esc(t(status))+'</span>';
+const empty=msg=>'<div class="empty">'+esc(msg)+'</div>';
+const field=(label,body)=>'<div class="field"><label>'+esc(label)+'</label>'+body+'</div>';
+const input=(id,type,value="",extra="")=>'<input id="'+id+'" name="'+id+'" type="'+type+'" value="'+esc(value)+'" '+extra+' required>';
+const option=(value,label,selected)=>'<option value="'+esc(value)+'" '+(selected===value?"selected":"")+'>'+esc(label)+'</option>';
+const select=(id,html,disabled=false)=>'<select id="'+id+'" name="'+id+'" '+(disabled?"disabled":"")+' required>'+html+'</select>';
+const panel=(heading,body)=>'<section class="panel"><h2>'+esc(heading)+'</h2>'+body+'</section>';
+const button=(label,action,cls="",attrs="")=>'<button type="button" class="'+cls+'" data-action="'+action+'" '+attrs+'>'+esc(label)+'</button>';
+function notify(message,ok=true){const box=$("#toast");box.className="toast "+(ok?"success":"error");box.textContent=message;box.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.style.display="none",4500)}
+function showError(e){notify(t(e?.message)||t("error"),false)}
+function readData(){let raw=localStorage.getItem("tc_demo_v3");if(raw)return JSON.parse(raw);const d=today(), S=[{id:"s1",lastName:"Chan",firstName:"Ka Yan",phone:"91234567",unitPrice:280},{id:"s2",lastName:"Wong",firstName:"Hei Tung",phone:"92345678",unitPrice:320},{id:"s3",lastName:"Lee",firstName:"Chun Hin",phone:"93456789",unitPrice:280},{id:"s4",lastName:"Lam",firstName:"Tsz Ching",phone:"94567890",unitPrice:300}];const C=[{id:"c0",date:dateShift(d,-4),start:"17:00",end:"19:00",subject:"Mathematics",subjectZh:"數學"},{id:"c1",date:dateShift(d,1),start:"17:00",end:"19:00",subject:"Mathematics",subjectZh:"數學"},{id:"c2",date:dateShift(d,1),start:"19:00",end:"21:00",subject:"English",subjectZh:"英文"},{id:"c3",date:dateShift(d,3),start:"16:00",end:"18:00",subject:"Science",subjectZh:"科學"},{id:"c4",date:dateShift(d,6),start:"17:00",end:"19:00",subject:"Mathematics",subjectZh:"數學"},{id:"c5",date:dateShift(d,8),start:"15:00",end:"17:00",subject:"English",subjectZh:"英文"},{id:"c6",date:dateShift(d,10),start:"16:00",end:"18:00",subject:"Chinese",subjectZh:"中文"}];const B=[["s1","c0","attended"],["s1","c1","booked"],["s1","c3","booked"],["s2","c1","booked"],["s2","c2","booked"],["s3","c2","booked"],["s3","c4","booked"],["s4","c3","booked"],["s4","c5","booked"]].map(([studentId,classId,status])=>({id:studentId+"_"+classId,studentId,classId,status}));const R=[{id:"r1",studentId:"s2",type:"add",targetClassId:"c4",status:"pending",createdAt:Date.now()-20000},{id:"r2",studentId:"s4",type:"change",oldBookingId:"s4_c3",oldClassId:"c3",targetClassId:"c6",status:"pending",createdAt:Date.now()-30000}];let obj={students:S,classes:C,bookings:B,requests:R};saveDemo(obj);return obj}
+function saveDemo(d){localStorage.setItem("tc_demo_v3",JSON.stringify(d))}
+function validation(ok,key="invalid"){if(!ok)throw Error(key)}
+function normalized(s){return String(s).normalize("NFKC").trim().toLowerCase()}const phoneKey=s=>String(s).replace(/\D/g,"");
+function demoCall(action,params={}){
+ const d=readData(),sid=session?.id,admin=session?.role==="admin",student=d.students.find(s=>s.id===sid),cid=id=>d.classes.find(c=>c.id===id),bid=id=>d.bookings.find(b=>b.id===id);
+ if(action==="state"){if(admin)return d;validation(student,"invalidLogin");const bookings=d.bookings.filter(b=>b.studentId===sid),requests=d.requests.filter(r=>r.studentId===sid),ids=new Set([...bookings.map(b=>b.classId),...requests.flatMap(r=>[r.targetClassId,r.oldClassId])]);return {student:{id:student.id,firstName:student.firstName,lastName:student.lastName},classes:d.classes.filter(c=>c.date>=today()||ids.has(c.id)),bookings,requests}}
+ if(action==="request"){validation(student,"invalidLogin");const target=cid(params.targetClassId);validation(target&&target.date>=today(),"unavailable");let old=params.type==="change"?bid(params.oldBookingId):null;validation(params.type==="add"|| (old&&old.studentId===sid&&old.status==="booked"&&cid(old.classId)?.date>=today()&&old.classId!==target.id),"unavailable");validation(!d.bookings.some(b=>b.studentId===sid&&b.classId===target.id&&active(b))&&!d.requests.some(r=>r.studentId===sid&&r.status==="pending"&&(r.targetClassId===target.id||(old&&r.oldBookingId===old.id))),"duplicate");d.requests.push({id:cryptoId(),studentId:sid,type:params.type,targetClassId:target.id,oldBookingId:old?.id||null,oldClassId:old?.classId||null,status:"pending",createdAt:Date.now()})}
+ else {validation(admin,"invalidAdmin");if(action==="saveStudent"){const s={id:params.id||cryptoId(),lastName:params.lastName.trim(),firstName:params.firstName.trim(),phone:params.phone.trim(),unitPrice:Number(params.unitPrice)};validation(s.lastName&&s.firstName&&phoneKey(s.phone).length>=7&&Number.isFinite(s.unitPrice)&&s.unitPrice>=0);validation(!d.students.some(x=>x.id!==s.id&&normalized(x.lastName)===normalized(s.lastName)&&phoneKey(x.phone)===phoneKey(s.phone)),"Duplicate last name and phone.");d.students=d.students.filter(x=>x.id!==s.id);d.students.push(s)}
+ else if(action==="saveClass"){const c={id:params.id||cryptoId(),date:params.date,start:params.start,end:params.end,subject:params.subject.trim(),subjectZh:params.subjectZh.trim()};validation(c.date&&c.start&&c.end>c.start&&c.subject);validation(!d.classes.some(x=>x.id!==c.id&&x.date===c.date&&x.start===c.start&&normalized(x.subject)===normalized(c.subject)),"A matching class already exists.");validation(!d.bookings.some(b=>b.classId===c.id&&["attended","absent"].includes(b.status)),"Completed classes cannot be edited.");d.classes=d.classes.filter(x=>x.id!==c.id);d.classes.push(c)}
+ else if(action==="decide"){const r=d.requests.find(r=>r.id===params.id);validation(r?.status==="pending","unavailable");if(params.decision==="approved"){const c=cid(r.targetClassId),old=bid(r.oldBookingId);validation(c&&c.date>=today()&&d.students.some(s=>s.id===r.studentId),"unavailable");validation(!d.bookings.some(b=>b.studentId===r.studentId&&b.classId===c.id&&active(b)),"duplicate");if(r.type==="change"){validation(old&&old.studentId===r.studentId&&old.status==="booked"&&cid(old.classId)?.date>=today(),"unavailable");old.status="changed"}const id=r.studentId+"_"+c.id;d.bookings=d.bookings.filter(b=>b.id!==id);d.bookings.push({id,studentId:r.studentId,classId:c.id,status:"booked"})}r.status=params.decision;r.decidedAt=Date.now()}
+ else if(action==="attendance"){const b=bid(params.id);validation(b&&active(b)&&cid(b.classId)?.date<=today()&&["booked","attended","absent"].includes(params.status),"unavailable");b.status=params.status}
+ else throw Error("error")}
+ saveDemo(d);return {ok:true};
+}
+function cryptoId(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)}
+let firebaseApi;
+async function initFirebase(){if(firebaseApi)return firebaseApi;const base="https://www.gstatic.com/firebasejs/11.10.0/";const [app,a,f]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-functions.js")]);const instance=app.initializeApp(CONFIG.firebase),auth=a.getAuth(instance),functions=f.getFunctions(instance,CONFIG.region);await a.setPersistence(auth,a.browserSessionPersistence);firebaseApi={...a,auth,call:async(name,p)=>(await f.httpsCallable(functions,name)(p)).data};return firebaseApi}
+async function rpc(action,params={}){return CONFIG.mode==="demo"?demoCall(action,params):(await initFirebase()).call("portal",{action,...params})}
+async function refresh(shouldRender=true){data=await rpc("state");if(shouldRender)render()}
+async function login(as,values={},example=false){if(busy)return;busy=true;try{if(CONFIG.mode==="demo"){if(as==="student"){const s=readData().students.find(x=>normalized(x.lastName)===normalized(example?"Chan":values.lastName)&&phoneKey(x.phone)===phoneKey(example?"91234567":values.phone));validation(s,"invalidLogin");session={role:"student",id:s.id}}else{validation(example||(values.email==="admin@example.test"&&values.password==="demo-admin"),"invalidAdmin");session={role:"admin"}}}else{const f=await initFirebase();if(as==="student"){let r;try{r=await f.call("studentLogin",{lastName:values.lastName,phone:values.phone});}catch{throw Error("invalidLogin")}await f.signInWithCustomToken(f.auth,r.token);session={role:"student"}}else{try{const u=await f.signInWithEmailAndPassword(f.auth,values.email,values.password);const claims=(await u.user.getIdTokenResult(true)).claims;validation(claims.admin===true,"invalidAdmin");session={role:"admin"}}catch{await f.signOut(f.auth);throw Error("invalidAdmin")}}}view=as==="admin"?"dashboard":"classes";await refresh(false);render()}catch(e){session=null;showError(e)}finally{busy=false}}
+async function logout(){if(CONFIG.mode==="firebase"){const f=await initFirebase();await f.signOut(f.auth)}session=null;data=null;view="";formState={};render()}
+function header(){document.documentElement.lang=lang==="zh"?"zh-Hant":"en";$("#brand-sub").textContent=t("portal");$("#mode").textContent=t(CONFIG.mode==="demo"?"demo":"live");$("#mode").className="mode "+(CONFIG.mode==="firebase"?"live":"");$("#language").innerHTML='<button data-action="lang-en" class="'+(lang==="en"?"selected":"")+'">EN</button><button data-action="lang-zh" class="'+(lang==="zh"?"selected":"")+'">繁中</button>';$("#logout").hidden=!session;$("#logout").textContent=t("logout");$("#logout").dataset.action="logout"}
+function render(){header();if(!session){renderLogin();return}if(session.role==="student")renderStudent();else renderAdmin()}
+function renderLogin(){const isStudent=role==="student";$("#app").innerHTML='<div class="login"><section class="login-intro"><div><div class="eyebrow">Tutorial Center</div><h1>'+esc(t("welcome"))+'</h1><p>'+esc(t("intro"))+'</p></div><div class="intro-points">'+[t("intro1"),t("intro2"),t("intro3")].map((x,i)=>'<div><span class="mini-icon">'+["✓","↔","◷"][i]+'</span>'+esc(x)+'</div>').join("")+'</div></section><section class="login-form"><div class="switch">'+button(t("student"),"role-student",isStudent?"selected":"")+button(t("admin"),"role-admin",isStudent?"":"selected")+'</div><h2>'+esc(t("signIn"))+'</h2><p class="muted">'+esc(t(isStudent?"loginStudent":"loginAdmin"))+'</p><form id="login-form">'+(isStudent?field(t("last"),input("lastName","text","","autocomplete=family-name placeholder=\"Chan\""))+field(t("phone"),input("phone","tel","","autocomplete=tel placeholder=\"91234567\"")):field(t("email"),input("email","email","","autocomplete=username"))+field(t("password"),input("password","password","","autocomplete=current-password")))+'<button class="wide" type="submit">'+esc(t("continue"))+'</button></form>'+(CONFIG.mode==="demo"?'<div class="demo-box"><div>'+esc(t("demoHint"))+'</div>'+button(t(isStudent?"demoStudent":"demoAdmin"),"demo-login","text-btn")+'<div class="muted small">'+(isStudent?esc(t("demoCred")):"admin@example.test · demo-admin")+'</div></div>':"")+'</section></div>'}
+function sidebar(items,label){return '<aside class="sidebar"><div class="nav-label">'+esc(label)+'</div>'+items.map(([id,icon,title])=>button(icon+"  "+title,"nav-"+id,view===id?"active":"")).join("")+'</aside>'}
+function pageHead(title,sub,actions=""){return '<div class="pagehead"><div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div>'+actions+'</div>'}
+function bookingList(bookings,allowChange){return bookings.length?bookings.map(b=>{const c=findClass(b.classId);if(!c)return "";return '<div class="list-item"><div class="class-info">'+dateBox(c.date)+'<div><div class="class-title">'+esc(subject(c))+'</div><div class="muted small">'+esc(dateText(c.date)+" · "+timeLabel(c))+'</div></div></div><div class="table-actions">'+badge(b.status)+(allowChange&&b.status==="booked"?button(t("change"),"change-booking","text-btn",'data-id="'+esc(b.id)+'"'):"")+'</div></div>'}).join(""):empty(t(allowChange?"noUpcoming":"noClasses"))}
+function requestList(reqs){return reqs.length?[...reqs].sort((a,b)=>b.createdAt-a.createdAt).map(r=>'<div class="list-item"><div><div class="class-title">'+esc(t(r.type==="change"?"changeClass":"newClass"))+'</div>'+(r.oldClassId?'<div class="muted small">'+esc(t("from")+": "+classLabel(findClass(r.oldClassId)))+'</div>':"")+'<div class="small">'+esc(t("to")+": "+classLabel(findClass(r.targetClassId)))+'</div><div class="muted small">'+esc(dateText(new Date(r.createdAt).toISOString().slice(0,10)))+'</div></div>'+badge(r.status)+'</div>').join(""):empty(t("noRequests"))}
+function studentAvailable(){return data.classes.filter(c=>c.date>=today()&&!data.bookings.some(b=>b.classId===c.id&&active(b))&&!data.requests.some(r=>r.targetClassId===c.id&&r.status==="pending")).sort(sortClass)}
+function classesSorted(bookings){return [...bookings].sort((a,b)=>sortClass(findClass(a.classId)||{date:"",start:""},findClass(b.classId)||{date:"",start:""}))}
+function renderStudent(){const upcoming=classesSorted(data.bookings.filter(b=>b.status==="booked"&&findClass(b.classId)?.date>=today())),past=classesSorted(data.bookings.filter(b=>active(b)&&!upcoming.includes(b))),pending=data.requests.filter(r=>r.status==="pending");let content="";
+ if(view==="classes"){content=pageHead(t("hello")+", "+data.student.firstName,t("mySubtitle"),button(t("newClass"),"nav-add"))+'<div class="cards">'+[[t("upcoming"),upcoming.length],[t("pending"),pending.length],[t("attended"),data.bookings.filter(b=>b.status==="attended").length]].map(([l,v])=>'<div class="stat"><div class="muted small">'+esc(l)+'</div><div class="value">'+v+'</div></div>').join("")+'</div><div class="grid2">'+panel(t("activeBookings"),bookingList(upcoming,true))+panel(t("requestHistory"),requestList(data.requests.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,4)))+'</div>'+panel(t("pastBookings"),bookingList(past,false))}
+ else if(view==="requests"){content=pageHead(t("requestHistory"),t("mySubtitle"),button(t("refresh"),"refresh","secondary"))+panel(t("requests"),requestList(data.requests))}
+ else{const isChange=view==="change",eligible=upcoming.filter(b=>!pending.some(r=>r.oldBookingId===b.id)),options=studentAvailable();const dates=[...new Set(options.map(c=>c.date))];if(!dates.includes(formState.date))formState.date=dates[0]||"";const onDate=options.filter(c=>c.date===formState.date);const times=[...new Set(onDate.map(c=>c.start+"|"+c.end))];if(!times.includes(formState.time))formState.time=times[0]||"";const matches=onDate.filter(c=>c.start+"|"+c.end===formState.time);if(!matches.some(c=>c.id===formState.targetClassId))formState.targetClassId=matches[0]?.id||"";if(!eligible.some(b=>b.id===formState.oldBookingId))formState.oldBookingId=eligible[0]?.id||"";
+ content=pageHead(t(isChange?"changeRequest":"addRequest"),t(isChange?"changeNote":"approvalNote"),button(t("back"),"nav-classes","secondary"))+'<div class="grid2">'+panel(t(isChange?"changeClass":"newClass"),'<form id="request-form">'+(isChange?field(t("selectOld"),select("oldBookingId",eligible.length?eligible.map(b=>option(b.id,classLabel(findClass(b.classId)),formState.oldBookingId)).join(""):option("",t("nothing"),""),!eligible.length)):"")+field(t("selectDate"),select("requestDate",dates.length?dates.map(d=>option(d,dateText(d),formState.date)).join(""):option("",t("nothing"),""),!dates.length))+field(t("selectTime"),select("requestTime",times.length?times.map(x=>option(x,x.replace("|"," – "),formState.time)).join(""):option("",t("nothing"),""),!times.length))+field(t("selectSubject"),select("targetClassId",matches.length?matches.map(c=>option(c.id,subject(c),formState.targetClassId)).join(""):option("",t("nothing"),""),!matches.length))+'<button class="wide" type="submit" '+(!matches.length||(isChange&&!eligible.length)?"disabled":"")+'>'+esc(t("submit"))+'</button></form>')+panel(t("requests"),'<div class="notice">'+esc(t(isChange?"changeNote":"approvalNote"))+'</div>'+requestList(pending))+'</div>'}
+ $("#app").innerHTML='<div class="layout">'+sidebar([["classes","▦",t("myClasses")],["add","＋",t("newClass")],["change","↔",t("changeClass")],["requests","◷",t("requests")]],t("student"))+'<div>'+content+'</div></div>'}
+function adminStats(){const n=data.requests.filter(r=>r.status==="pending").length;return '<div class="cards">'+[["Students",data.students.length],["Upcoming classes",data.classes.filter(c=>c.date>=today()).length],["Pending requests",n]].map(([l,v])=>'<div class="stat"><div class="muted small">'+esc(l)+'</div><div class="value">'+v+'</div></div>').join("")+'</div>'}
+function attendees(c){return data.bookings.filter(b=>b.classId===c.id&&active(b))}
+function attendeeNames(c){return attendees(c).map(b=>name(findStudent(b.studentId))).join(", ")||"No students booked"}
+function monthLabel(m){return new Intl.DateTimeFormat("en",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(m+"-01T12:00:00Z"))}
+function moveMonth(delta){const d=new Date(calendarMonth+"-01T12:00:00Z");d.setUTCMonth(d.getUTCMonth()+delta);calendarMonth=d.toISOString().slice(0,7);selectedDay=calendarMonth+"-01";render()}
+function renderCalendar(){if(!calendarMonth)calendarMonth=today().slice(0,7);if(!selectedDay)selectedDay=today();const first=new Date(calendarMonth+"-01T12:00:00Z"),start=(first.getUTCDay()+6)%7,monthDays=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate(),cells=Array.from({length:start},()=>'<div class="day blank"></div>');for(let i=1;i<=monthDays;i++){const d=calendarMonth+"-"+String(i).padStart(2,"0"),cs=data.classes.filter(c=>c.date===d).sort(sortClass);cells.push('<button type="button" data-action="calendar-day" data-id="'+d+'" class="day '+(d===selectedDay?"selected ":"")+(d===today()?"today":"")+'" aria-label="'+esc(dateText(d)+", "+cs.length+" classes")+'"><strong>'+i+'</strong>'+cs.slice(0,3).map(c=>'<span class="event" title="'+esc(c.start+" "+c.subject+" — "+attendeeNames(c))+'">'+esc(c.start+" "+c.subject)+' · '+attendees(c).length+'</span>').join("")+(cs.length>3?'<span class="more">+'+(cs.length-3)+' more</span>':"")+'</button>')}while(cells.length%7)cells.push('<div class="day blank"></div>');const cs=data.classes.filter(c=>c.date===selectedDay).sort(sortClass);return '<div class="grid2"><section class="panel"><div class="calendar-head"><h2>'+esc(monthLabel(calendarMonth))+'</h2><div class="toolbar">'+button("‹","cal-prev","secondary",'aria-label="Previous month"')+button("Today","cal-today","secondary")+button("›","cal-next","secondary",'aria-label="Next month"')+'</div></div><div class="calendar-grid">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>'<div class="weekday">'+x+'</div>').join("")+cells.join("")+'</div></section><section class="panel calendar-detail"><div class="panel-head"><h2>'+esc(dateText(selectedDay))+'</h2>'+button("+ Class","add-class","text-btn")+'</div>'+(cs.length?cs.map(c=>'<div class="list-item"><div><div class="class-title">'+esc(c.subject)+'</div><div class="small muted">'+esc(timeLabel(c))+'</div><p class="small"><b>'+attendees(c).length+' booked</b></p><p class="small">'+esc(attendeeNames(c))+'</p></div>'+button("Roster","roster","text-btn",'data-id="'+esc(c.id)+'"')+'</div>').join(""):empty("No classes scheduled."))+'</section></div>'}
+function renderStudents(){if(!adminMonth)adminMonth=today().slice(0,7);const students=data.students.filter(s=>(name(s)+" "+s.phone).toLowerCase().includes(studentSearch.toLowerCase())).sort((a,b)=>name(a).localeCompare(name(b)));function count(s,month){return data.bookings.filter(b=>b.studentId===s.id&&b.status==="attended"&&(!month||findClass(b.classId)?.date.startsWith(month))).length}return '<section class="panel"><div class="panel-head"><h2>Student directory</h2><div class="toolbar"><input id="studentSearch" aria-label="Search students" placeholder="Search students" value="'+esc(studentSearch)+'"><input id="countMonth" type="month" aria-label="Classes taken month" value="'+esc(adminMonth)+'"></div></div><div class="table-wrap"><table><thead><tr><th>Last name</th><th>Name</th><th>Phone number</th><th>Unit price</th><th>Total taken</th><th>Taken in '+esc(monthLabel(adminMonth))+'</th><th>Actions</th></tr></thead><tbody>'+students.map(s=>'<tr><td>'+esc(s.lastName)+'</td><td><b>'+esc(s.firstName)+'</b></td><td>'+esc(s.phone)+'</td><td>'+Number(s.unitPrice).toFixed(2)+'</td><td>'+count(s)+'</td><td>'+count(s,adminMonth)+'</td><td><div class="table-actions">'+button("Classes","student-detail","text-btn",'data-id="'+esc(s.id)+'"')+button("Edit","edit-student","text-btn",'data-id="'+esc(s.id)+'"')+'</div></td></tr>').join("")+'</tbody></table></div>'+(!students.length?empty("No students found."):"")+'<p class="muted small">Classes taken count attendance marked as Attended, not future bookings.</p></section>'}
+function renderClasses(){const classes=[...data.classes].filter(c=>(c.subject+" "+c.date+" "+c.start).toLowerCase().includes(classSearch.toLowerCase())).sort(sortClass);return '<section class="panel"><div class="panel-head"><h2>Class directory</h2><input id="classSearch" style="max-width:200px" aria-label="Search classes" placeholder="Search classes" value="'+esc(classSearch)+'"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Students</th><th>Actions</th></tr></thead><tbody>'+classes.map(c=>'<tr><td class="nowrap">'+esc(dateText(c.date))+'</td><td class="nowrap">'+esc(timeLabel(c))+'</td><td><b>'+esc(c.subject)+'</b><div class="small muted">'+esc(c.subjectZh||"")+'</div></td><td>'+esc(attendeeNames(c))+'</td><td><div class="table-actions">'+button("Roster","roster","text-btn",'data-id="'+esc(c.id)+'"')+button("Edit","edit-class","text-btn",'data-id="'+esc(c.id)+'"')+'</div></td></tr>').join("")+'</tbody></table></div>'+(!classes.length?empty("No classes found."):"")+'</section>'}
+function adminRequests(list){if(!list.length)return empty("No requests.");return list.sort((a,b)=>b.createdAt-a.createdAt).map(r=>'<div class="list-item"><div><div class="class-title">'+esc(name(findStudent(r.studentId)))+' <span class="muted small">· '+esc(r.type==="add"?"Add class":"Change class")+'</span></div>'+(r.oldClassId?'<div class="small muted">From: '+esc(classLabel(findClass(r.oldClassId)))+'</div>':"")+'<div class="small">To: '+esc(classLabel(findClass(r.targetClassId)))+'</div><div class="small muted">'+esc(dateText(new Date(r.createdAt).toISOString().slice(0,10)))+'</div></div><div class="table-actions">'+(r.status==="pending"?button("Reject","reject","danger",'data-id="'+esc(r.id)+'"')+button("Approve","approve","",'data-id="'+esc(r.id)+'"'):badge(r.status))+'</div></div>').join("")}
+function renderAdmin(){let content;const pending=data.requests.filter(r=>r.status==="pending");if(view==="students"){content=pageHead("Students","Manage student information and view class records.",button("+ Add student","add-student"))+renderStudents()}else if(view==="admin-classes"){content=pageHead("Classes","Create class sessions and manage attendance.",button("+ Add class","add-class"))+renderClasses()}else if(view==="admin-requests"){content=pageHead("Booking requests","Review add-class and change-class requests.",button("Refresh","refresh","secondary"))+panel("Pending approval · "+pending.length,adminRequests(pending))+panel("Decision history",adminRequests(data.requests.filter(r=>r.status!=="pending")))}else{content=pageHead("Schedule dashboard","See who is attending each class.",button("+ Add class","add-class"))+adminStats()+renderCalendar()+panel("Pending approvals · "+pending.length,adminRequests(pending))}$("#app").innerHTML='<div class="layout">'+sidebar([["dashboard","▦","Dashboard"],["students","♙","Students"],["admin-classes","▤","Classes"],["admin-requests","◷","Requests ("+pending.length+")"]],"ADMINISTRATION")+'<div>'+content+'</div></div>'}
+function openModal(heading,body){$("#modal-root").innerHTML='<div class="modal-backdrop" data-action="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="'+esc(heading)+'"><div class="panel-head"><h2>'+esc(heading)+'</h2>'+button("✕","close-modal","secondary",'aria-label="Close"')+'</div>'+body+'</section></div>';$("#modal-root .modal button")?.focus()}
+function closeModal(){$("#modal-root").innerHTML=""}
+function studentModal(id){const s=findStudent(id)||{lastName:"",firstName:"",phone:"",unitPrice:""};openModal(id?"Edit student":"Add student",'<form id="student-form" data-id="'+esc(id||"")+'"><div class="form-row">'+field("Last name",input("lastName","text",s.lastName,'maxlength="100"'))+field("Name",input("firstName","text",s.firstName,'maxlength="100"'))+'</div>'+field("Phone number",input("phone","tel",s.phone,'maxlength="40"'))+field("Class unit price",input("unitPrice","number",s.unitPrice,'min="0" step="0.01"'))+'<button class="wide" type="submit">Save student</button></form>')}
+function classModal(id){const c=findClass(id)||{date:selectedDay||today(),start:"17:00",end:"19:00",subject:"",subjectZh:""};openModal(id?"Edit class":"Add class",'<form id="class-form" data-id="'+esc(id||"")+'">'+field("Date",input("date","date",c.date))+'<div class="form-row">'+field("Start time",input("start","time",c.start))+field("End time",input("end","time",c.end))+'</div>'+field("Subject (English)",input("subject","text",c.subject,'maxlength="100"'))+field("Subject (Traditional Chinese, optional)",'<input id="subjectZh" name="subjectZh" value="'+esc(c.subjectZh||"")+'" maxlength="100">')+'<button type="submit" class="wide">Save class</button></form>')}
+function studentDetails(id){const s=findStudent(id),bs=classesSorted(data.bookings.filter(b=>b.studentId===id&&active(b)));openModal(name(s),'<p class="muted">'+esc(s.phone)+" · Unit price "+Number(s.unitPrice).toFixed(2)+'</p><h3>Class record</h3>'+bookingList(bs,false))}
+function roster(id){const c=findClass(id);openModal(c.subject+' · Roster','<p class="muted">'+esc(classLabel(c))+'</p>'+(attendees(c).length?attendees(c).map(b=>'<div class="list-item"><div><b>'+esc(name(findStudent(b.studentId)))+'</b><div class="small muted">'+esc(findStudent(b.studentId)?.phone||"")+'</div></div>'+(c.date<=today()?'<div>'+select("att-"+b.id,["booked","attended","absent"].map(s=>option(s,t(s),b.status)).join(""))+'</div>':badge(b.status))+'</div>').join(""):empty("No students booked."))+(c.date>today()?'<p class="muted small">Attendance can be marked on or after the class date.</p>':""))}
+async function execute(action,params,message){if(busy)return false;busy=true;try{await rpc(action,params);await refresh(false);render();if(message)notify(message);return true}catch(e){showError(e);return false}finally{busy=false}}
+document.addEventListener("click",async e=>{const btn=e.target.closest("[data-action]");if(!btn)return;const a=btn.dataset.action,id=btn.dataset.id;
+ if(a==="modal-backdrop"){if(e.target===btn)closeModal();return}if(a==="close-modal"){closeModal();return}if(a.startsWith("lang-")){lang=a.slice(5);try{localStorage.setItem("tc_language",lang)}catch{}render();return}if(a.startsWith("role-")){role=a.slice(5);render();return}if(a==="demo-login"){await login(role,{},true);return}if(a==="logout"){await logout();return}if(a==="refresh"){try{await refresh();notify(lang==="zh"?"已更新":"Updated")}catch(err){showError(err)}return}if(a.startsWith("nav-")){view=a.slice(4);formState={};render();return}if(a==="change-booking"){view="change";formState={oldBookingId:id};render();return}if(a==="cal-prev"){moveMonth(-1);return}if(a==="cal-next"){moveMonth(1);return}if(a==="cal-today"){calendarMonth=today().slice(0,7);selectedDay=today();render();return}if(a==="calendar-day"){selectedDay=id;render();return}if(a==="add-student"||a==="edit-student"){studentModal(id);return}if(a==="add-class"||a==="edit-class"){classModal(id);return}if(a==="student-detail"){studentDetails(id);return}if(a==="roster"){roster(id);return}if(a==="approve"||a==="reject"){if(confirm(a==="approve"?"Approve this request and update the booking?":"Reject this request?"))await execute("decide",{id,decision:a==="approve"?"approved":"rejected"},"Request "+(a==="approve"?"approved.":"rejected."));return}});
+document.addEventListener("change",async e=>{const el=e.target;if(el.id==="requestDate"){formState.date=el.value;formState.time="";formState.targetClassId="";render()}else if(el.id==="requestTime"){formState.time=el.value;formState.targetClassId="";render()}else if(el.id==="targetClassId")formState.targetClassId=el.value;else if(el.id==="oldBookingId")formState.oldBookingId=el.value;else if(el.id==="countMonth"){adminMonth=el.value||today().slice(0,7);render()}else if(el.id==="studentSearch"){studentSearch=el.value;render()}else if(el.id==="classSearch"){classSearch=el.value;render()}else if(el.id.startsWith("att-")){const id=el.id.slice(4),b=data.bookings.find(x=>x.id===id),classId=b.classId;await execute("attendance",{id,status:el.value},"Attendance updated.");roster(classId)}});
+document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,values=Object.fromEntries(new FormData(f));if(f.id==="login-form")await login(role,values);if(f.id==="request-form"){const ok=await execute("request",{type:view==="change"?"change":"add",targetClassId:values.targetClassId,oldBookingId:values.oldBookingId||null},t("requestSent"));if(ok){view="requests";formState={};render()}}if(f.id==="student-form"||f.id==="class-form"){const ok=await execute(f.id==="student-form"?"saveStudent":"saveClass",{...values,id:f.dataset.id||null},"Saved.");if(ok)closeModal()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+(async()=>{try{if(CONFIG.mode==="firebase"){const f=await initFirebase();await f.auth.authStateReady();if(f.auth.currentUser){const token=await f.auth.currentUser.getIdTokenResult();session={role:token.claims.admin===true?"admin":"student"};view=session.role==="admin"?"dashboard":"classes";await refresh(false)}}render()}catch(e){session=null;render();notify(t("error"),false)}})();
+</script></body></html>
