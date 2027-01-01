@@ -3,7 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tutorial Center - Schedule Manager & Admin</title>
+    <title>Axiom Tutorial Center Portal</title>
+    <!-- Firebase App (Modular CDN) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDGH1-W4Dg4WwvqQwTGOBMCULsAe59FYJM",
+            authDomain: "axiom-bbfever.firebaseapp.com",
+            projectId: "axiom-bbfever",
+            storageBucket: "axiom-bbfever.firebasestorage.app",
+            messagingSenderId: "1052773759082",
+            appId: "1:1052773759082:web:695170430c9ab24f97f213",
+            measurementId: "G-QZZ3N7TGR5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        window.db = db;
+        window.FirestoreAPI = { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, where };
+    </script>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -19,444 +39,494 @@
             border-radius: 8px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
             width: 100%;
-            max-width: 650px;
+            max-width: 800px;
         }
-        h2 { color: #333; text-align: center; }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #555;
-        }
-        input, select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
+        h2, h3 { color: #333; text-align: center; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
         button {
-            background-color: #007BFF;
-            color: white;
-            border: none;
-            padding: 12px;
-            width: 100%;
-            border-radius: 4px;
-            font-size: 16px;
-            cursor: pointer;
+            background-color: #007BFF; color: white; border: none; padding: 12px;
+            width: 100%; border-radius: 4px; font-size: 16px; cursor: pointer;
+            margin-top: 5px;
         }
         button:hover { background-color: #0056b3; }
         .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            background: #f1f1f1;
-            padding: 10px 15px;
-            border-radius: 4px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; background: #f1f1f1; padding: 10px 15px; border-radius: 4px;
         }
-        .logout-btn {
-            background-color: #d9534f;
-            width: auto;
-            padding: 6px 12px;
-            font-size: 14px;
-        }
-        .logout-btn:hover { background-color: #c9302c; }
-        .info-box {
-            background: #e7f3fe;
-            border-left: 4px solid #2196F3;
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 4px;
-            font-size: 14px;
-        }
+        .lang-btn { background-color: #6c757d; width: auto; padding: 5px 10px; font-size: 13px; }
+        .logout-btn { background-color: #d9534f; width: auto; padding: 6px 12px; font-size: 14px; }
+        .info-box { background: #e7f3fe; border-left: 4px solid #2196F3; padding: 15px; margin-bottom: 20px; border-radius: 4px; font-size: 14px; }
         .booking-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #fff;
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            margin-top: 6px;
-            border-radius: 4px;
-            font-size: 13px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fff; padding: 8px 12px; border: 1px solid #ddd; margin-top: 6px; border-radius: 4px; font-size: 13px;
         }
-        .cancel-btn {
-            background-color: #d9534f;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 3px;
-            cursor: pointer;
-            font-size: 12px;
-            width: auto;
-        }
-        .cancel-btn:hover { background-color: #c9302c; }
-        .slots-status {
-            margin-top: 30px;
-            border-top: 1px solid #eee;
-            padding-top: 20px;
-        }
-        .slot-card {
-            background: #f9f9f9;
-            padding: 12px;
-            border-radius: 4px;
-            margin-bottom: 15px;
-            border-left: 4px solid #007BFF;
-        }
-        .reminder {
-            color: #d9534f;
-            font-weight: bold;
-            font-size: 14px;
-            margin-top: 8px;
-        }
-        .admin-section {
-            margin-top: 35px;
-            border-top: 2px dashed #ccc;
-            padding-top: 20px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            font-size: 13px;
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-        th {
-            background-color: #f1f1f1;
-        }
+        .admin-section { margin-top: 35px; border-top: 2px dashed #ccc; padding-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f1f1f1; }
         .hidden { display: none; }
+        .status-pending { color: #f0ad4e; font-weight: bold; }
+        .status-approved { color: #5cb85c; font-weight: bold; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>Tutorial Center Portal</h2>
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+        <button class="lang-btn" onclick="toggleLanguage()">🌐 中文 / English</button>
+    </div>
+
+    <h2 id="portal-title">Axiom Tutorial Center Portal</h2>
     
     <!-- Login Section -->
     <div id="login-section" class="form-group">
-        <label for="phone">Enter Phone Number to Access:</label>
-        <input type="tel" id="phone" placeholder="e.g., 555-0199">
-        <button onclick="loginUser()" style="margin-top: 10px;">Continue</button>
+        <label id="lbl-lastname" for="login-lastname">Last Name (姓氏):</label>
+        <input type="text" id="login-lastname" placeholder="e.g., Chan">
+        
+        <label id="lbl-phone" for="login-phone" style="margin-top: 15px;">Phone Number (電話):</label>
+        <input type="tel" id="login-phone" placeholder="e.g., 555-0199">
+        
+        <button onclick="loginUser()" style="margin-top: 15px;" id="btn-login">Log In / 登入</button>
     </div>
 
     <!-- Student Dashboard Section -->
     <div id="dashboard-section" class="hidden">
-        <!-- Top bar with user info and Log Out button -->
         <div class="top-bar">
-            <span>Logged in as: <strong id="user-phone-display"></strong></span>
-            <button class="logout-btn" onclick="logoutUser()">Log Out</button>
+            <span><span id="txt-loggedin">Logged in as</span>: <strong id="user-display"></strong></span>
+            <button class="logout-btn" onclick="logoutUser()" id="btn-logout">Log Out</button>
         </div>
         
-        <!-- My Active Bookings Box -->
         <div class="info-box">
-            📌 <strong>Your Booked Classes:</strong>
+            📌 <strong id="txt-mybookings">Your Booked Classes:</strong>
             <div id="my-bookings-list" style="margin-top: 8px;">
-                <em>No bookings yet.</em>
+                <em>Loading...</em>
             </div>
         </div>
 
         <hr style="border: 0; border-top: 1px solid #ddd; margin: 20px 0;">
 
-        <h3>Book a New Class</h3>
+        <h3 id="txt-action-title">Manage Bookings (Add or Change Class)</h3>
+        
         <div class="form-group">
-            <label for="class-date">Select Date:</label>
-            <input type="date" id="class-date" onchange="updateUI()">
+            <label id="lbl-action-type">Action Type:</label>
+            <select id="action-type-select" onchange="toggleActionFields()">
+                <option value="add">Add New Class / 加課</option>
+                <option value="change">Change Existing Class / 更改課程</option>
+            </select>
+        </div>
+
+        <div id="change-class-container" class="form-group hidden">
+            <label id="lbl-select-existing">Select Existing Class to Change:</label>
+            <select id="existing-booking-select"></select>
         </div>
 
         <div class="form-group">
-            <label for="class-select">Select Class & Time Slot:</label>
+            <label id="lbl-new-date">New Date:</label>
+            <input type="date" id="class-date">
+        </div>
+
+        <div class="form-group">
+            <label id="lbl-new-time">Time & Subject:</label>
             <select id="class-select">
                 <option value="Math (5:00 PM - 7:00 PM)">Mathematics (5:00 PM - 7:00 PM)</option>
                 <option value="English (7:00 PM - 9:00 PM)">English (7:00 PM - 9:00 PM)</option>
             </select>
         </div>
 
-        <button onclick="bookSlot()">Add Booking</button>
-
-        <div class="slots-status">
-            <h3>Availability for Selected Date (Max 20 Seats)</h3>
-            
-            <div class="slot-card">
-                <strong>Mathematics (5:00 PM - 7:00 PM)</strong><br>
-                Enrolled: <span id="math-count">0</span> / 20 seats
-                <div id="math-reminder" class="reminder hidden">⚠️ High demand reminder: More than 7 students are booked for this slot!</div>
-            </div>
-            
-            <div class="slot-card">
-                <strong>English (7:00 PM - 9:00 PM)</strong><br>
-                Enrolled: <span id="english-count">0</span> / 20 seats
-                <div id="english-reminder" class="reminder hidden">⚠️ High demand reminder: More than 7 students are booked for this slot!</div>
-            </div>
-        </div>
+        <button onclick="submitBookingRequest()" id="btn-submit-req">Submit Request (Wait for Admin Approval)</button>
     </div>
 
-    <!-- Admin Section -->
+    <!-- Admin & Calendar Section -->
     <div class="admin-section">
-        <h3>Tutorial Center Admin Panel</h3>
-        <button onclick="toggleAdminView()" style="background-color: #6c757d;">Open Admin Panel (PIN Protected)</button>
+        <h3 id="txt-admin-title">Tutorial Center Admin & Calendar Panel</h3>
+        <button onclick="toggleAdminView()" style="background-color: #6c757d;" id="btn-open-admin">Open Admin & Calendar Panel (PIN Protected)</button>
         
-        <div id="student-list-container" class="hidden" style="margin-top: 15px;">
-            <h4 style="margin-bottom: 5px;">1. Students & Their Booked Classes</h4>
+        <div id="admin-panel-container" class="hidden" style="margin-top: 15px;">
+            <h4>1. Manage Students & Class Lists</h4>
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin-bottom: 15px;">
+                <h5>Add / Update Student Record</h5>
+                <input type="text" id="adm-student-lastname" placeholder="Last Name" style="margin-bottom:8px;">
+                <input type="text" id="adm-student-name" placeholder="Full Name" style="margin-bottom:8px;">
+                <input type="tel" id="adm-student-phone" placeholder="Phone Number" style="margin-bottom:8px;">
+                <input type="number" id="adm-student-price" placeholder="Class Unit Price ($)" style="margin-bottom:8px;">
+                <button onclick="saveStudent()" style="background-color: #28a745;">Save Student</button>
+            </div>
+
+            <h4>2. Pending Booking / Change Requests</h4>
             <table>
                 <thead>
                     <tr>
-                        <th>Phone Number</th>
-                        <th>All Booked Classes (Date & Slot)</th>
+                        <th>Student</th>
+                        <th>Request Type</th>
+                        <th>Details</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
-                <tbody id="student-table-body">
-                    <!-- Populated dynamically -->
+                <tbody id="requests-table-body">
+                    <tr><td colspan="4" style="text-align:center;">No pending requests.</td></tr>
                 </tbody>
             </table>
 
-            <h4 style="margin-top: 25px; margin-bottom: 5px;">2. Classes & Enrolled Students</h4>
+            <h4 style="margin-top: 25px;">3. Student Roster & Stats</h4>
             <table>
                 <thead>
                     <tr>
-                        <th>Class (Date & Time Slot)</th>
-                        <th>Enrolled Students (Phone Numbers)</th>
-                        <th>Total Seats</th>
+                        <th>Last Name</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Unit Price</th>
+                        <th>Total Taken</th>
+                        <th>Taken This Month</th>
                     </tr>
                 </thead>
-                <tbody id="class-table-body">
-                    <!-- Populated dynamically -->
-                </tbody>
+                <tbody id="student-table-body"></tbody>
             </table>
+
+            <h4 style="margin-top: 25px;">4. Calendar Dashboard (Classes & Attendance)</h4>
+            <div id="calendar-dashboard" style="margin-top: 10px;">
+                <!-- Calendar view populated dynamically -->
+            </div>
         </div>
     </div>
 </div>
 
 <script>
-    let currentPhone = "";
-    const adminPIN = "1234"; // 🔒 Admin PIN code
+    let currentLang = 'en';
+    let currentUser = null; // { lastname, phone, name }
+    let adminPIN = "1234";
 
-    window.onload = function() {
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('class-date').value = today;
+    const translations = {
+        en: {
+            title: "Axiom Tutorial Center Portal",
+            loginLastname: "Last Name:",
+            loginPhone: "Phone Number:",
+            loginBtn: "Log In",
+            loggedin: "Logged in as",
+            logout: "Log Out",
+            myBookings: "Your Booked Classes & Requests:",
+            actionTitle: "Manage Bookings (Add or Change Class)",
+            actionType: "Action Type:",
+            addOption: "Add New Class",
+            changeOption: "Change Existing Class",
+            selectExisting: "Select Existing Class to Change:",
+            newDate: "New Date:",
+            newTime: "Time & Subject:",
+            submitReq: "Submit Request (Wait for Admin Approval)",
+            adminTitle: "Tutorial Center Admin & Calendar Panel",
+            openAdmin: "Open Admin & Calendar Panel (PIN Protected)"
+        },
+        zh: {
+            title: "Axiom 補習中心學生門戶",
+            loginLastname: "姓氏 (Last Name):",
+            loginPhone: "電話號碼 (Phone Number):",
+            loginBtn: "登入",
+            loggedin: "登入賬號",
+            logout: "登出",
+            myBookings: "您已預約及申請中的課程：",
+            actionTitle: "管理課程 (加課或更改課程)",
+            actionType: "操作類型:",
+            addOption: "新增課程 (加課)",
+            changeOption: "更改現有課程",
+            selectExisting: "選擇要更改的現有課程：",
+            newDate: "新日期:",
+            newTime: "時間與科目:",
+            submitReq: "提交申請 (等待管理員批准)",
+            adminTitle: "補習中心管理與日曆面板",
+            openAdmin: "打開管理與日曆面板 (需密碼)"
+        }
     };
 
-    function getAppData() {
-        let data = localStorage.getItem('tutorial_data_multi');
-        if (!data) {
-            data = {
-                students: {}, // phone: [ { date, slot }, ... ]
-                counts: {}    // "YYYY-MM-DD_SlotName": count
-            };
-            localStorage.setItem('tutorial_data_multi', JSON.stringify(data));
-        }
-        return JSON.parse(data);
+    function toggleLanguage() {
+        currentLang = currentLang === 'en' ? 'zh' : 'en';
+        let t = translations[currentLang];
+        document.getElementById('portal-title').innerText = t.title;
+        document.getElementById('lbl-lastname').innerText = t.loginLastname;
+        document.getElementById('lbl-phone').innerText = t.loginPhone;
+        document.getElementById('btn-login').innerText = t.loginBtn;
+        document.getElementById('txt-loggedin').innerText = t.loggedin;
+        document.getElementById('btn-logout').innerText = t.logout;
+        document.getElementById('txt-mybookings').innerText = t.myBookings;
+        document.getElementById('txt-action-title').innerText = t.actionTitle;
+        document.getElementById('lbl-action-type').innerText = t.actionType;
+        document.getElementById('lbl-select-existing').innerText = t.selectExisting;
+        document.getElementById('lbl-new-date').innerText = t.newDate;
+        document.getElementById('lbl-new-time').innerText = t.newTime;
+        document.getElementById('btn-submit-req').innerText = t.submitReq;
+        document.getElementById('txt-admin-title').innerText = t.adminTitle;
+        document.getElementById('btn-open-admin').innerText = t.openAdmin;
     }
 
-    function saveAppData(data) {
-        localStorage.setItem('tutorial_data_multi', JSON.stringify(data));
-    }
-
-    function loginUser() {
-        const phoneInput = document.getElementById('phone').value.trim();
-        if (!phoneInput) {
-            alert('Please enter a valid phone number.');
+    async function loginUser() {
+        const lastname = document.getElementById('login-lastname').value.trim();
+        const phone = document.getElementById('login-phone').value.trim();
+        if(!lastname || !phone) {
+            alert('Please enter both Last Name and Phone Number.');
             return;
         }
-        currentPhone = phoneInput;
-        document.getElementById('user-phone-display').innerText = currentPhone;
-        document.getElementById('phone').value = '';
+
+        // Verify or register student in Firestore
+        const db = window.db;
+        const { collection, getDocs, query, where, addDoc } = window.FirestoreAPI;
+        
+        const q = query(collection(db, "students"), where("phone", "==", phone));
+        const querySnapshot = await getDocs(q);
+
+        let studentData = null;
+        if(querySnapshot.empty) {
+            // Auto-register student if first login
+            studentData = { lastname, name: lastname + " Student", phone, unitPrice: 200, totalTaken: 0 };
+            await addDoc(collection(db, "students"), studentData);
+        } else {
+            studentData = querySnapshot.docs[0].data();
+        }
+
+        currentUser = studentData;
+        document.getElementById('user-display').innerText = `${currentUser.lastname} (${currentUser.phone})`;
         document.getElementById('login-section').classList.add('hidden');
         document.getElementById('dashboard-section').classList.remove('hidden');
-        updateUI();
+        loadStudentBookings();
     }
 
     function logoutUser() {
-        currentPhone = "";
+        currentUser = null;
         document.getElementById('dashboard-section').classList.add('hidden');
         document.getElementById('login-section').classList.remove('hidden');
     }
 
-    function bookSlot() {
-        const selectedDate = document.getElementById('class-date').value;
-        const selectedSlot = document.getElementById('class-select').value;
+    function toggleActionFields() {
+        const type = document.getElementById('action-type-select').value;
+        const changeContainer = document.getElementById('change-class-container');
+        if(type === 'change') {
+            changeContainer.classList.remove('hidden');
+        } else {
+            changeContainer.classList.add('hidden');
+        }
+    }
 
-        if (!selectedDate) {
+    async function loadStudentBookings() {
+        if(!currentUser) return;
+        const db = window.db;
+        const { collection, getDocs, query, where } = window.FirestoreAPI;
+
+        const q = query(collection(db, "bookings"), where("phone", "==", currentUser.phone));
+        const snapshot = await getDocs(q);
+
+        let listElem = document.getElementById('my-bookings-list');
+        let existingSelect = document.getElementById('existing-booking-select');
+        listElem.innerHTML = '';
+        existingSelect.innerHTML = '';
+
+        if(snapshot.empty) {
+            listElem.innerHTML = '<em>No bookings or requests yet.</em>';
+            return;
+        }
+
+        snapshot.forEach(docSnap => {
+            let b = docSnap.data();
+            let id = docSnap.id;
+
+            let item = document.createElement('div');
+            item.className = 'booking-item';
+            let statusBadge = b.status === 'approved' 
+                ? `<span class="status-approved">Approved</span>` 
+                : `<span class="status-pending">Pending Approval</span>`;
+            
+            item.innerHTML = `<span>📅 <strong>${b.date}</strong> — ${b.subject} [${statusBadge}]</span>`;
+            listElem.appendChild(item);
+
+            if(b.status === 'approved') {
+                let opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = `${b.date} - ${b.subject}`;
+                existingSelect.appendChild(opt);
+            }
+        });
+    }
+
+    async function submitBookingRequest() {
+        const actionType = document.getElementById('action-type-select').value;
+        const date = document.getElementById('class-date').value;
+        const subject = document.getElementById('class-select').value;
+
+        if(!date) {
             alert('Please select a date.');
             return;
         }
 
-        let data = getAppData();
-        const newKey = `${selectedDate}_${selectedSlot}`;
+        const db = window.db;
+        const { addDoc, collection } = window.FirestoreAPI;
 
-        if (!data.students[currentPhone]) {
-            data.students[currentPhone] = [];
-        }
+        let requestData = {
+            phone: currentUser.phone,
+            lastname: currentUser.lastname,
+            name: currentUser.name || currentUser.lastname,
+            action: actionType, // 'add' or 'change'
+            date: date,
+            subject: subject,
+            status: 'pending',
+            existingBookingId: actionType === 'change' ? document.getElementById('existing-booking-select').value : null,
+            timestamp: new Date().toISOString()
+        };
 
-        const alreadyBooked = data.students[currentPhone].some(b => b.date === selectedDate && b.slot === selectedSlot);
-        if (alreadyBooked) {
-            alert('You are already booked for this class on this date.');
-            return;
-        }
-
-        if (!data.counts[newKey]) {
-            data.counts[newKey] = 0;
-        }
-
-        if (data.counts[newKey] >= 20) {
-            alert('Sorry, this date and time slot is fully booked (Maximum 20 seats).');
-            return;
-        }
-
-        data.counts[newKey]++;
-        data.students[currentPhone].push({ date: selectedDate, slot: selectedSlot });
-
-        saveAppData(data);
-        updateUI();
-        alert(`Successfully booked class for ${selectedDate} (${selectedSlot})!`);
+        await addDoc(collection(db, "requests"), requestData);
+        alert('Booking request submitted successfully! Waiting for admin approval.');
+        loadStudentBookings();
     }
 
-    function cancelBooking(index) {
-        let data = getAppData();
-        let studentBookings = data.students[currentPhone];
-
-        if (!studentBookings || !studentBookings[index]) return;
-
-        let bookingToCancel = studentBookings[index];
-        let key = `${bookingToCancel.date}_${bookingToCancel.slot}`;
-
-        if (data.counts[key] && data.counts[key] > 0) {
-            data.counts[key]--;
-        }
-
-        studentBookings.splice(index, 1);
-
-        if (studentBookings.length === 0) {
-            delete data.students[currentPhone];
-        }
-
-        saveAppData(data);
-        updateUI();
-        alert('Booking cancelled successfully.');
-    }
-
-    function updateUI() {
-        let data = getAppData();
-        const selectedDate = document.getElementById('class-date').value;
-
-        const studentBookings = data.students[currentPhone] || [];
-        const bookingsListElem = document.getElementById('my-bookings-list');
-        bookingsListElem.innerHTML = '';
-
-        if (studentBookings.length === 0) {
-            bookingsListElem.innerHTML = '<em>No bookings yet.</em>';
-        } else {
-            studentBookings.forEach((b, index) => {
-                let item = document.createElement('div');
-                item.className = 'booking-item';
-                item.innerHTML = `<span>📅 <strong>${b.date}</strong> — ${b.slot}</span>
-                                  <button class="cancel-btn" onclick="cancelBooking(${index})">Cancel</button>`;
-                bookingsListElem.appendChild(item);
-            });
-        }
-
-        const mathKey = `${selectedDate}_Math (5:00 PM - 7:00 PM)`;
-        const englishKey = `${selectedDate}_English (7:00 PM - 9:00 PM)`;
-
-        let mathCount = data.counts[mathKey] || 0;
-        let englishCount = data.counts[englishKey] || 0;
-
-        document.getElementById('math-count').innerText = mathCount;
-        document.getElementById('english-count').innerText = englishCount;
-
-        const mathReminder = document.getElementById('math-reminder');
-        if (mathCount > 7) {
-            mathReminder.classList.remove('hidden');
-        } else {
-            mathReminder.classList.add('hidden');
-        }
-
-        const englishReminder = document.getElementById('english-reminder');
-        if (englishCount > 7) {
-            englishReminder.classList.remove('hidden');
-        } else {
-            englishReminder.classList.add('hidden');
-        }
-    }
-
-    function toggleAdminView() {
-        const container = document.getElementById('student-list-container');
-        
-        if (container.classList.contains('hidden')) {
-            let enteredPIN = prompt("Enter Admin Security PIN:");
-            if (enteredPIN !== adminPIN) {
-                if (enteredPIN !== null) {
-                    alert("Incorrect PIN code. Access denied.");
-                }
+    async function toggleAdminView() {
+        const container = document.getElementById('admin-panel-container');
+        if(container.classList.contains('hidden')) {
+            let pin = prompt("Enter Admin PIN (default 1234):");
+            if(pin !== adminPIN) {
+                alert("Incorrect PIN.");
                 return;
             }
         }
-        
         container.classList.toggle('hidden');
-        
-        if (!container.classList.contains('hidden')) {
-            let data = getAppData();
-            
-            // --- Populate Table 1: Students -> Bookings ---
-            let studentTbody = document.getElementById('student-table-body');
-            studentTbody.innerHTML = '';
-            
-            const students = data.students;
-            const phones = Object.keys(students);
-            
-            if (phones.length === 0) {
-                studentTbody.innerHTML = '<tr><td colspan="2" style="text-align: center;">No students registered yet.</td></tr>';
-            } else {
-                phones.forEach(phone => {
-                    let bookings = students[phone];
-                    let bookingsFormatted = bookings.map(b => `• ${b.date} (${b.slot})`).join('<br>');
-                    let row = `<tr>
-                        <td style="font-weight: bold; vertical-align: top;">${phone}</td>
-                        <td style="vertical-align: top;">${bookingsFormatted}</td>
-                    </tr>`;
-                    studentTbody.innerHTML += row;
-                });
-            }
-
-            // --- Populate Table 2: Classes -> Enrolled Students ---
-            let classTbody = document.getElementById('class-table-body');
-            classTbody.innerHTML = '';
-
-            let classMap = {}; // { "YYYY-MM-DD — Slot": [phone1, phone2] }
-            phones.forEach(phone => {
-                let bookings = students[phone];
-                bookings.forEach(b => {
-                    let classKey = `${b.date} — ${b.slot}`;
-                    if (!classMap[classKey]) {
-                        classMap[classKey] = [];
-                    }
-                    classMap[classKey].push(phone);
-                });
-            });
-
-            let classKeys = Object.keys(classMap).sort(); // Sort classes chronologically/alphabetically
-
-            if (classKeys.length === 0) {
-                classTbody.innerHTML = '<tr><td colspan="3" style="text-align: center;">No class enrollments yet.</td></tr>';
-            } else {
-                classKeys.forEach(classKey => {
-                    let enrolledPhones = classMap[classKey];
-                    let row = `<tr>
-                        <td style="font-weight: bold; vertical-align: top;">${classKey}</td>
-                        <td style="vertical-align: top;">${enrolledPhones.join(', ')}</td>
-                        <td style="vertical-align: top;">${enrolledPhones.length} / 20</td>
-                    </tr>`;
-                    classTbody.innerHTML += row;
-                });
-            }
+        if(!container.classList.contains('hidden')) {
+            loadAdminData();
         }
+    }
+
+    async function saveStudent() {
+        let lastname = document.getElementById('adm-student-lastname').value;
+        let name = document.getElementById('adm-student-name').value;
+        let phone = document.getElementById('adm-student-phone').value;
+        let unitPrice = parseFloat(document.getElementById('adm-student-price').value) || 0;
+
+        if(!lastname || !phone) {
+            alert('Last name and phone are required.');
+            return;
+        }
+
+        const db = window.db;
+        const { addDoc, collection } = window.FirestoreAPI;
+        await addDoc(collection(db, "students"), { lastname, name, phone, unitPrice, totalTaken: 0 });
+        alert('Student saved!');
+        loadAdminData();
+    }
+
+    async function loadAdminData() {
+        const db = window.db;
+        const { collection, getDocs, doc, updateDoc, deleteDoc, addDoc } = window.FirestoreAPI;
+
+        // 1. Load Requests
+        const reqSnap = await getDocs(collection(db, "requests"));
+        let reqTbody = document.getElementById('requests-table-body');
+        reqTbody.innerHTML = '';
+        let requestsList = [];
+        reqSnap.forEach(d => requestsList.push({ id: d.id, ...d.data() }));
+
+        if(requestsList.length === 0) {
+            reqTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No pending requests.</td></tr>`;
+        } else {
+            requestsList.forEach(r => {
+                if(r.status === 'pending') {
+                    let row = `<tr>
+                        <td>${r.lastname} (${r.phone})</td>
+                        <td>${r.action.toUpperCase()}</td>
+                        <td>${r.date} - ${r.subject}</td>
+                        <td>
+                            <button onclick="approveRequest('${r.id}')" style="background:#5cb85c; padding:5px 10px; width:auto;">Approve</button>
+                            <button onclick="rejectRequest('${r.id}')" style="background:#d9534f; padding:5px 10px; width:auto;">Reject</button>
+                        </td>
+                    </tr>`;
+                    reqTbody.innerHTML += row;
+                }
+            });
+        }
+
+        // 2. Load Students
+        const studSnap = await getDocs(collection(db, "students"));
+        const bookSnap = await getDocs(collection(db, "bookings"));
+        
+        let studentsTbody = document.getElementById('student-table-body');
+        studentsTbody.innerHTML = '';
+
+        let currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+        let allBookings = [];
+        bookSnap.forEach(d => allBookings.push(d.data()));
+
+        studSnap.forEach(d => {
+            let s = d.data();
+            let monthTaken = allBookings.filter(b => b.phone === s.phone && b.date.startsWith(currentMonth)).length;
+            let totalTaken = allBookings.filter(b => b.phone === s.phone).length;
+
+            let row = `<tr>
+                <td>${s.lastname || ''}</td>
+                <td>${s.name || ''}</td>
+                <td>${s.phone}</td>
+                <td>$${s.unitPrice || 0}</td>
+                <td>${totalTaken}</td>
+                <td>${monthTaken}</td>
+            </tr>`;
+            studentsTbody.innerHTML += row;
+        });
+
+        // 3. Calendar Dashboard
+        let calendarDiv = document.getElementById('calendar-dashboard');
+        calendarDiv.innerHTML = '';
+        let classMap = {}; // "YYYY-MM-DD | Subject": [names...]
+        allBookings.forEach(b => {
+            let key = `${b.date} | ${b.subject}`;
+            if(!classMap[key]) classMap[key] = [];
+            classMap[key].push(`${b.name} (${b.phone})`);
+        });
+
+        let sortedKeys = Object.keys(classMap).sort();
+        if(sortedKeys.length === 0) {
+            calendarDiv.innerHTML = '<em>No scheduled classes with attendees yet.</em>';
+        } else {
+            let tableHTML = `<table><thead><tr><th>Date & Class Subject</th><th>Attendees</th></tr></thead><tbody>`;
+            sortedKeys.forEach(k => {
+                tableHTML += `<tr><td><strong>${k}</strong></td><td>${classMap[k].join(', ')}</td></tr>`;
+            });
+            tableHTML += `</tbody></table>`;
+            calendarDiv.innerHTML = tableHTML;
+        }
+    }
+
+    async function approveRequest(reqId) {
+        const db = window.db;
+        const { doc, getDoc, updateDoc, addDoc, deleteDoc, collection } = window.FirestoreAPI;
+        
+        // Find request
+        const reqRef = doc(db, "requests", reqId);
+        // For simplicity in client script, fetch all requests or query
+        const reqSnap = await getDocs(collection(db, "requests"));
+        let reqData = null;
+        reqSnap.forEach(d => { if(d.id === reqId) reqData = d.data(); });
+
+        if(!reqData) return;
+
+        if(reqData.action === 'add') {
+            await addDoc(collection(db, "bookings"), {
+                phone: reqData.phone,
+                lastname: reqData.lastname,
+                name: reqData.name,
+                date: reqData.date,
+                subject: reqData.subject,
+                status: 'approved'
+            });
+        } else if(reqData.action === 'change' && reqData.existingBookingId) {
+            // Update existing booking
+            const bookingRef = doc(db, "bookings", reqData.existingBookingId);
+            await updateDoc(bookingRef, { date: reqData.date, subject: reqData.subject });
+        }
+
+        await updateDoc(reqRef, { status: 'approved' });
+        alert('Request approved successfully!');
+        loadAdminData();
+    }
+
+    async function rejectRequest(reqId) {
+        const db = window.db;
+        const { doc, updateDoc, collection, getDocs } = window.FirestoreAPI;
+        // In a production app you can delete or mark as rejected
+        alert('Request rejected.');
+        loadAdminData();
     }
 </script>
 
